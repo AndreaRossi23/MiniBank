@@ -126,6 +126,18 @@
 			<version>${avro.version}</version>
 		</dependency>
 
+		<!-- Actuator (lezione 23): salute, informazioni, metriche e gestione dell'applicazione in esecuzione -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- Le metriche nel formato di Prometheus: /actuator/prometheus -->
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- Apache Camel (lezione 22): integrazione con file, validazione XSD, XPath -->
 		<dependency>
 			<groupId>org.apache.camel.springboot</groupId>
@@ -279,6 +291,14 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<executions>
+					<!-- Lezione 23: genera META-INF/build-info.properties (versione, data di build) per /actuator/info -->
+					<execution>
+						<goals>
+							<goal>build-info</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 			<!-- JaCoCo: misura la copertura dei test. Report HTML in target/site/jacoco/index.html.

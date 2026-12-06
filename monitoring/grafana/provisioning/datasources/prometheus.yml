@@ -1,0 +1,9 @@
+# Lezione 23 - Grafana configurato da file all'avvio ("provisioning"): niente clic da rifare a ogni installazione
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
