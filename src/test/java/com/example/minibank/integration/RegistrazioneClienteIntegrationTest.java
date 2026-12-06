@@ -14,6 +14,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
+@Sql("/pulizia-database.sql") // lezione 10: tabelle vuote prima di ogni test, nel rispetto delle foreign key
 class RegistrazioneClienteIntegrationTest {
 
     private static final ClientAndServer servizioAntiriciclaggio = ClientAndServer.startClientAndServer(0);
@@ -60,7 +62,6 @@ class RegistrazioneClienteIntegrationTest {
     @BeforeEach
     void pulisci() {
         servizioAntiriciclaggio.reset();   // via le aspettative del test precedente
-        clienteRepository.deleteAll();
     }
 
     private void rispondeIlServizio(int status, String body) {
