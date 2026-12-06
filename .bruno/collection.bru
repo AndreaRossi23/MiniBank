@@ -1,3 +1,12 @@
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: {{process.env.MINIBANK_OPERATORE_USERNAME}}
+  password: {{process.env.MINIBANK_OPERATORE_PASSWORD}}
+}
+
 docs {
   # Collection Bruno di MiniBank
 
@@ -9,4 +18,9 @@ docs {
       cd .bruno
       bru run --env local      # applicazione avviata dall'IDE
       bru run --env docker     # applicazione avviata con docker compose (dalla lezione 02)
+
+  Dalla lezione 14 le API sono protette. Le credenziali NON stanno nei file della collection:
+  si copiano in .bruno/.env (escluso da Git) partendo da .bruno/.env.example.
+  Le richieste usano "auth: inherit" (credenziali dell'operatore della collection),
+  tranne quelle che provano apposta un altro utente o l'accesso anonimo.
 }

@@ -1,0 +1,23 @@
+meta {
+  name: Un cliente non vede l'anagrafica di tutti (403)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{nuovoUsername}}
+  password: {{nuovaPassword}}
+}
+
+tests {
+  test("risponde 403 ACCESSO_NEGATO", function() {
+    expect(res.status).to.equal(403);
+    expect(res.body.code).to.equal("ACCESSO_NEGATO");
+  });
+}
