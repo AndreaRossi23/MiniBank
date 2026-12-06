@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "minibank",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"],
+  "scripts": {
+    "moduleWhitelist": []
+  }
+}
