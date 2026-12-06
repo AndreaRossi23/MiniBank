@@ -34,8 +34,14 @@ spring:
   flyway:
     locations: classpath:db/migration
 
-  # Paginazione delle API (lezione 09): mai pagine enormi, anche se il client le chiede
+  # MongoDB (lezione 11). In Spring Boot 4 la connessione è sotto spring.mongodb.* (indirizzo nei profili);
+  # sotto spring.data.mongodb.* restano le opzioni di Spring Data.
   data:
+    mongodb:
+      # I BigDecimal come Decimal128 (numero decimale esatto) e non come stringa
+      representation:
+        big-decimal: decimal128
+    # Paginazione delle API (lezione 09): mai pagine enormi, anche se il client le chiede
     web:
       pageable:
         max-page-size: 100

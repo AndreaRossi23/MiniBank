@@ -1,0 +1,19 @@
+meta {
+  name: Catalogo completo
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 200 con i prodotti attivi", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.be.at.least(6);
+    res.body.forEach(function(p) { expect(p.attivo).to.equal(true); });
+  });
+}

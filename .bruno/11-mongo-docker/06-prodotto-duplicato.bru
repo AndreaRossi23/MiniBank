@@ -1,0 +1,22 @@
+meta {
+  name: Codice già usato (409)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/prodotti
+  body: json
+  auth: none
+}
+
+body:json {
+  { "codice": "{{codiceProdotto}}", "nome": "Doppione", "tipo": "INVESTIMENTO", "canoneMensile": 0 }
+}
+
+tests {
+  test("risponde 409 PRODOTTO_GIA_ESISTENTE", function() {
+    expect(res.status).to.equal(409);
+    expect(res.body.code).to.equal("PRODOTTO_GIA_ESISTENTE");
+  });
+}

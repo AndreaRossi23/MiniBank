@@ -1,0 +1,32 @@
+meta {
+  name: Crea prodotto
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/prodotti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "codice": "{{codiceProdotto}}",
+    "nome": "Fondo Dinamico",
+    "tipo": "INVESTIMENTO",
+    "canoneMensile": 2.50,
+    "caratteristiche": { "profiloRischio": "ALTO", "orizzonteAnni": 10 }
+  }
+}
+
+script:pre-request {
+  bru.setVar("codiceProdotto", "FONDO-" + Date.now().toString().slice(-6));
+}
+
+tests {
+  test("risponde 201 e restituisce le caratteristiche inviate", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.caratteristiche.profiloRischio).to.equal("ALTO");
+  });
+}

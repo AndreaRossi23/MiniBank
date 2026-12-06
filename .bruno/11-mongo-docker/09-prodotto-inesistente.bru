@@ -1,0 +1,18 @@
+meta {
+  name: Prodotto inesistente (404)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti/NON-ESISTE
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 404 PRODOTTO_NON_TROVATO", function() {
+    expect(res.status).to.equal(404);
+    expect(res.body.code).to.equal("PRODOTTO_NON_TROVATO");
+  });
+}

@@ -3,6 +3,7 @@
 # (o da un secret manager). Se ne manca una, l'applicazione non parte: è voluto.
 #
 #   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
+#   SPRING_MONGODB_URI
 #   MINIBANK_ANTIRICICLAGGIO_BASEURL
 spring:
   jpa:

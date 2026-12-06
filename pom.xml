@@ -61,6 +61,12 @@
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 
+		<!-- Spring Data MongoDB: il catalogo prodotti (lezione 11) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-mongodb</artifactId>
+		</dependency>
+
 		<!-- Flyway: migrazioni dello schema versionate (lezione 10). Dalla versione 10 di Flyway
 		     il supporto a ogni database è un modulo separato: per PostgreSQL flyway-database-postgresql -->
 		<dependency>

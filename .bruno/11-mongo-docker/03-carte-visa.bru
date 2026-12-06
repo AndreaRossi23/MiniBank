@@ -1,0 +1,18 @@
+meta {
+  name: Query sulle caratteristiche (circuito)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti/carte?circuito=visa
+  body: none
+  auth: none
+}
+
+tests {
+  test("tutte le carte restituite sono del circuito VISA", function() {
+    expect(res.body).to.not.be.empty;
+    res.body.forEach(function(p) { expect(p.caratteristiche.circuito).to.equal("VISA"); });
+  });
+}

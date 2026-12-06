@@ -1,0 +1,19 @@
+meta {
+  name: Dettaglio con caratteristiche diverse
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti/MUTUO-CASA
+  body: none
+  auth: none
+}
+
+tests {
+  test("un mutuo ha caratteristiche diverse da una carta", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.caratteristiche).to.have.property("durataMassimaAnni");
+    expect(res.body.caratteristiche).to.not.have.property("circuito");
+  });
+}
