@@ -14,7 +14,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -57,7 +58,7 @@ class ClienteControllerTest {
     private UtenteDetailsService utenteDetailsService; // richiesto da SecurityConfig, non usato
 
     @MockitoBean
-    private JwtDecoder jwtDecoder; // lezione 15: richiesto dal resource server, non usato con @WithMockUser
+    private AuthenticationManagerResolver<HttpServletRequest> risolutoreEmittenti; // lezioni 15-16: non usato con @WithMockUser
 
     @MockitoBean
     private ClienteService clienteService;
