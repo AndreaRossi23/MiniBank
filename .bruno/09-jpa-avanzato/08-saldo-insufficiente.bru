@@ -1,0 +1,27 @@
+meta {
+  name: Bonifico con saldo insufficiente (422)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bonifici
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "ibanOrdinante": "{{ibanBeneficiario}}",
+    "ibanBeneficiario": "{{ibanOrdinante}}",
+    "importo": 9999.00,
+    "causale": "Troppo"
+  }
+}
+
+tests {
+  test("risponde 422 SALDO_INSUFFICIENTE", function() {
+    expect(res.status).to.equal(422);
+    expect(res.body.code).to.equal("SALDO_INSUFFICIENTE");
+  });
+}

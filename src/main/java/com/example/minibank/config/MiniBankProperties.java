@@ -1,6 +1,7 @@
 package com.example.minibank.config;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.net.URI;
 
 /**
@@ -29,12 +31,11 @@ import java.net.URI;
 @ConfigurationProperties(prefix = "minibank")
 public record MiniBankProperties(
 
-        /** Esegue la demo in console della lezione 00. */
-        boolean demoAvvio,
-
         @Valid @NotNull Banca banca,
 
         @Valid @NotNull Clienti clienti,
+
+        @Valid @NotNull Bonifici bonifici,
 
         @Valid @NotNull Antiriciclaggio antiriciclaggio
 ) {
@@ -51,6 +52,13 @@ public record MiniBankProperties(
     public record Clienti(
             @Min(value = 18, message = "per legge l'età minima non può essere inferiore a 18")
             @Max(120) int etaMinima
+    ) {
+    }
+
+    /** Regole sui bonifici (lezione 09). */
+    public record Bonifici(
+            @NotNull @DecimalMin(value = "0.01", message = "il massimale deve essere positivo")
+            BigDecimal importoMassimo
     ) {
     }
 

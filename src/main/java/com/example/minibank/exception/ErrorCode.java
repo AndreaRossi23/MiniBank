@@ -19,21 +19,29 @@ public enum ErrorCode {
     RICHIESTA_NON_VALIDA(HttpStatus.BAD_REQUEST, "La richiesta contiene dati non validi"),
     JSON_NON_LEGGIBILE(HttpStatus.BAD_REQUEST, "Il corpo della richiesta non è un JSON valido"),
     PARAMETRO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Il parametro '%s' non è valido"),
+    ORDINAMENTO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Non si può ordinare per '%s'. Campi consentiti: %s"),
 
     // 404 - la risorsa non esiste
     CLIENTE_NON_TROVATO(HttpStatus.NOT_FOUND, "Cliente con id %d non trovato"),
+    CONTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Conto %s non trovato"),
     RISORSA_NON_TROVATA(HttpStatus.NOT_FOUND, "Risorsa non trovata"),
 
     // 409 - conflitto con lo stato attuale dei dati
     CODICE_FISCALE_GIA_REGISTRATO(HttpStatus.CONFLICT, "Esiste già un cliente con codice fiscale %s"),
     EMAIL_GIA_REGISTRATA(HttpStatus.CONFLICT, "L'email %s è già usata da un altro cliente"),
     DATI_DUPLICATI(HttpStatus.CONFLICT, "I dati inviati sono in conflitto con dati già presenti"),
+    CLIENTE_CON_CONTI(HttpStatus.CONFLICT, "Il cliente %d ha dei conti: non può essere eliminato"),
+    OPERAZIONE_CONCORRENTE(HttpStatus.CONFLICT,
+            "Il conto è stato modificato da un'altra operazione nello stesso momento: riprova"),
 
     // 422 - richiesta ben fatta, ma una regola di business la rifiuta
     CLIENTE_MINORENNE(HttpStatus.UNPROCESSABLE_CONTENT, "MiniBank accetta solo clienti maggiorenni"),
     // Di proposito il messaggio non dice "segnalato antiriciclaggio": è un'informazione riservata
     CLIENTE_NON_AMMISSIBILE(HttpStatus.UNPROCESSABLE_CONTENT,
             "La registrazione non può essere completata online: rivolgersi a una filiale"),
+    SALDO_INSUFFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Saldo insufficiente per completare l'operazione"),
+    IMPORTO_OLTRE_MASSIMALE(HttpStatus.UNPROCESSABLE_CONTENT, "L'importo supera il massimale per singolo bonifico (%s)"),
+    BONIFICO_STESSO_CONTO(HttpStatus.UNPROCESSABLE_CONTENT, "Ordinante e beneficiario devono essere conti diversi"),
 
     // 500 - errore nostro: il client non può farci niente
     ERRORE_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Errore interno, riprova più tardi"),

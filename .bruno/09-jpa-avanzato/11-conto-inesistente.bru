@@ -1,0 +1,18 @@
+meta {
+  name: Conto valido ma inesistente (404)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/IT60X0542811101000000123456
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 404 CONTO_NON_TROVATO", function() {
+    expect(res.status).to.equal(404);
+    expect(res.body.code).to.equal("CONTO_NON_TROVATO");
+  });
+}
