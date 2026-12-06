@@ -1,8 +1,10 @@
 package com.example.minibank.exception;
 
 import com.example.minibank.exception.ApiErrorResponse.CampoNonValido;
+import com.example.minibank.logging.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -33,7 +35,8 @@ public class GlobalExceptionHandler {
     /** Errori applicativi lanciati dal service: lo status lo decide l'ErrorCode. */
     @ExceptionHandler(MiniBankException.class)
     public ResponseEntity<ApiErrorResponse> gestisciMiniBank(MiniBankException ex, HttpServletRequest request) {
-        log.warn("Errore applicativo {}: {}", ex.getErrorCode(), ex.getMessage());
+        // Solo il codice: il messaggio può contenere dati personali (es. il codice fiscale duplicato)
+        log.warn("Richiesta rifiutata {} su {} {}", ex.getErrorCode(), request.getMethod(), request.getRequestURI());
         return risposta(ex.getErrorCode(), ex.getMessage(), request, List.of());
     }
 
@@ -90,7 +93,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> gestisciVincoloDatabase(DataIntegrityViolationException ex,
                                                                     HttpServletRequest request) {
-        log.warn("Vincolo del database violato: {}", ex.getMostSpecificCause().getMessage());
+        // Il messaggio del database contiene i valori duplicati: a WARN solo il fatto, il dettaglio a DEBUG
+        log.warn("Vincolo del database violato su {} {}", request.getMethod(), request.getRequestURI());
+        log.debug("Dettaglio vincolo violato", ex);
         return risposta(ErrorCode.DATI_DUPLICATI, ErrorCode.DATI_DUPLICATI.formatta(), request, List.of());
     }
 
@@ -111,6 +116,7 @@ public class GlobalExceptionHandler {
                 .message(messaggio)
                 .path(request.getRequestURI())
                 .dettagli(dettagli)
+                .correlationId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .build();
         return ResponseEntity.status(code.getStatus()).body(body);
     }

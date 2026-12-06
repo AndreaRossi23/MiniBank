@@ -18,7 +18,8 @@ import java.util.List;
  *   "code": "RICHIESTA_NON_VALIDA",
  *   "message": "La richiesta contiene dati non validi",
  *   "path": "/api/v1/clienti",
- *   "dettagli": [ { "campo": "email", "messaggio": "l'email non è valida" } ]
+ *   "dettagli": [ { "campo": "email", "messaggio": "l'email non è valida" } ],
+ *   "correlationId": "6f1c2a8e-3b7d-4c55-9a8e-1f2b3c4d5e6f"
  * }
  * </pre>
  * {@code @Builder} di Lombok genera un builder: con tanti campi è più leggibile di un costruttore.
@@ -36,7 +37,10 @@ public record ApiErrorResponse(
         String message,
         String path,
         @Schema(description = "Campi non validi (solo per gli errori di validazione)")
-        List<CampoNonValido> dettagli
+        List<CampoNonValido> dettagli,
+        @Schema(description = "Id della richiesta da comunicare all'assistenza: permette di trovare i log",
+                example = "6f1c2a8e-3b7d-4c55-9a8e-1f2b3c4d5e6f")
+        String correlationId
 ) {
 
     /** Un singolo campo che non ha superato la validazione. */
