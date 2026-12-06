@@ -1,0 +1,33 @@
+meta {
+  name: Cliente minorenne (422)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Luca",
+    "cognome": "Verdi",
+    "codiceFiscale": "VRDLCU15A01F205Q",
+    "email": "luca.verdi@example.com",
+    "dataNascita": "2015-01-01"
+  }
+}
+
+docs {
+  La richiesta è sintatticamente perfetta (400 non c'entra): è una regola di business
+  della banca a rifiutarla. Per questo lo status è 422 Unprocessable Content.
+}
+
+tests {
+  test("risponde 422 CLIENTE_MINORENNE", function() {
+    expect(res.status).to.equal(422);
+    expect(res.body.code).to.equal("CLIENTE_MINORENNE");
+  });
+}

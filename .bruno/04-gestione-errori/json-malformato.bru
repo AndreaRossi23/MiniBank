@@ -1,0 +1,22 @@
+meta {
+  name: JSON malformato (400)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  { "nome": "Mario", "dataNascita": "ieri" }
+}
+
+tests {
+  test("una data non leggibile dà 400 JSON_NON_LEGGIBILE", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal("JSON_NON_LEGGIBILE");
+  });
+}
