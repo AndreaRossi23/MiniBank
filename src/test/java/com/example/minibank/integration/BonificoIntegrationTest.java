@@ -1,5 +1,6 @@
 package com.example.minibank.integration;
 
+import com.example.minibank.support.TestDiIntegrazione;
 import com.example.minibank.domain.Iban;
 import com.example.minibank.domain.Importo;
 import com.example.minibank.repository.ClienteRepository;
@@ -11,9 +12,6 @@ import com.example.minibank.service.ContoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.LocalDate;
@@ -24,15 +22,14 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
 
 /**
- * Il bonifico con service, transazioni e database (H2) veri: verifichiamo l'<b>atomicità</b>.
+ * Il bonifico con service, transazioni e database veri (PostgreSQL in container dalla lezione 13):
+ * verifichiamo l'<b>atomicità</b>.
  * <p>
  * {@code @MockitoSpyBean}: il repository dei movimenti è quello vero, ma "spiato". Possiamo farlo
  * fallire in un punto preciso (il salvataggio dell'accredito, cioè <i>dopo</i> l'addebito) e
  * controllare che il rollback abbia annullato tutto.
  */
-@SpringBootTest
-@ActiveProfiles("test")
-@Sql("/pulizia-database.sql")
+@TestDiIntegrazione
 class BonificoIntegrationTest {
 
     @Autowired
