@@ -1,0 +1,32 @@
+meta {
+  name: Aggiorna cliente
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/api/v1/clienti/{{clienteId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Mario",
+    "cognome": "Rossi",
+    "codiceFiscale": "{{codiceFiscale}}",
+    "email": "{{email}}",
+    "dataNascita": "1990-05-14",
+    "citta": "Torino"
+  }
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("la città è aggiornata", function() {
+    expect(res.body.citta).to.equal("Torino");
+  });
+}
