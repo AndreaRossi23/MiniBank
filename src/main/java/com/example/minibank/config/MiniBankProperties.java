@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.net.URI;
+import java.time.Duration;
 
 /**
  * Tutta la configurazione di MiniBank (prefisso {@code minibank.*}) in un unico oggetto <b>tipizzato</b>.
@@ -39,7 +40,9 @@ public record MiniBankProperties(
 
         @Valid @NotNull Antiriciclaggio antiriciclaggio,
 
-        @Valid @NotNull Resilienza resilienza
+        @Valid @NotNull Resilienza resilienza,
+
+        @Valid @NotNull Jwt jwt
 ) {
 
     /** Dati identificativi della banca, usati per generare gli IBAN dei conti. */
@@ -72,6 +75,21 @@ public record MiniBankProperties(
             @Min(value = 0, message = "i tentativi non possono essere negativi") @Max(5) int tentativi,
             @Min(value = 0) @Max(10_000) long attesaMs
     ) {
+    }
+
+    /**
+     * Token JWT (lezione 15). La chiave è un segreto: in produzione SOLO da variabile d'ambiente
+     * ({@code MINIBANK_JWT_SECRET}), mai nel repository.
+     */
+    public record Jwt(
+            @NotBlank(message = "indicare la chiave di firma dei token (Base64, almeno 32 byte)") String secret,
+            @NotBlank String issuer,
+            @NotNull Duration durata
+    ) {
+        @Override
+        public String toString() {
+            return "Jwt[issuer=" + issuer + ", durata=" + durata + "]"; // il segreto non si stampa
+        }
     }
 
     /** Servizio esterno di verifica antiriciclaggio (lezione 07). */

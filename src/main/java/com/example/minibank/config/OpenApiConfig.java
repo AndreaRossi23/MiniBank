@@ -24,9 +24,9 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI miniBankOpenApi() {
         return new OpenAPI()
-                // Lezione 14: il pulsante "Authorize" della Swagger UI chiede username e password
+                // Lezione 15: il pulsante "Authorize" della Swagger UI chiede il token JWT (ottenuto da /api/v1/auth/token)
                 .components(new Components().addSecuritySchemes(SCHEMA_SICUREZZA,
-                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
+                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList(SCHEMA_SICUREZZA))
                 .info(new Info()
                 .title("MiniBank API")

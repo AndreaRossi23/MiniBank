@@ -60,6 +60,8 @@ services:
       # Solo i segreti passano da qui. Relaxed binding: SPRING_DATASOURCE_PASSWORD → spring.datasource.password
       SPRING_DATASOURCE_USERNAME: ${MINIBANK_DB_USER:-minibank}
       SPRING_DATASOURCE_PASSWORD: ${MINIBANK_DB_PASSWORD:-minibank}
+      # Chiave dei token JWT (lezione 15): dal file .env; se assente o vuota, la chiave di SVILUPPO (pubblica)
+      MINIBANK_JWT_SECRET: ${MINIBANK_JWT_SECRET:-bWluaWJhbmstY2hpYXZlLWRpLVNWSUxVUFBPLW5vbi11c2FyZS1pbi1wcm9kdXppb25lIQ==}
       SPRING_MONGODB_URI: mongodb://${MINIBANK_MONGO_USER:-minibank}:${MINIBANK_MONGO_PASSWORD:-minibank}@mongo-db:27017/minibank?authSource=admin
     depends_on:
       postgres-db:
