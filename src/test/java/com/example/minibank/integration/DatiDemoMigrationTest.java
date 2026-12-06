@@ -60,7 +60,7 @@ class DatiDemoMigrationTest {
         assertThat(flyway.info().applied())
                 .extracting(MigrationInfo::getDescription)
                 .containsExactly("crea tabella clienti", "crea tabelle conti e movimenti",
-                        "indici estratto conto", "crea tabella utenti", "crea tabella richieste estratto", "dati demo");
+                        "indici estratto conto", "crea tabella utenti", "crea tabella richieste estratto", "metadati spring batch", "crea tabella scarti bonifici", "dati demo");
     }
 
     @Test
