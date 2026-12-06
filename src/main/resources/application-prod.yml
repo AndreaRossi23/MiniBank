@@ -4,6 +4,7 @@
 #
 #   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
 #   SPRING_MONGODB_URI
+#   MINIBANK_JWT_SECRET   (es. generata con: openssl rand -base64 48)
 #   MINIBANK_ANTIRICICLAGGIO_BASEURL
 #   SPRING_HTTP_SERVICECLIENT_CAMBI_BASEURL
 spring:
@@ -13,6 +14,8 @@ spring:
       ddl-auto: validate
 
 minibank:
+  jwt:
+    secret: ${MINIBANK_JWT_SECRET}   # obbligatoria: se manca, l'applicazione non parte
   antiriciclaggio:
     base-url: ${MINIBANK_ANTIRICICLAGGIO_BASEURL}
 

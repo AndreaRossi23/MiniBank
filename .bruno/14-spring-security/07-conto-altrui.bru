@@ -1,18 +1,17 @@
 meta {
   name: Conto di un altro cliente (403)
   type: http
-  seq: 6
+  seq: 7
 }
 
 get {
   url: {{baseUrl}}/api/v1/conti/IT56X9999901600900000000001
   body: none
-  auth: basic
+  auth: bearer
 }
 
-auth:basic {
-  username: {{nuovoUsername}}
-  password: {{nuovaPassword}}
+auth:bearer {
+  token: {{tokenNuovo}}
 }
 
 tests {

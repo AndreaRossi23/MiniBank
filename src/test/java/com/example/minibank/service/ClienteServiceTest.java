@@ -67,7 +67,8 @@ class ClienteServiceTest {
             new MiniBankProperties.Clienti(18),
             new MiniBankProperties.Bonifici(new BigDecimal("50000.00")),
             new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")),
-                new MiniBankProperties.Resilienza(2, 10));
+                new MiniBankProperties.Resilienza(2, 10),
+                new MiniBankProperties.Jwt("non-usata-in-questo-test", "minibank", java.time.Duration.ofMinutes(15)));
 
     @BeforeEach
     void setUp() {

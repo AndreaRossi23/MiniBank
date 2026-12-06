@@ -1,0 +1,21 @@
+meta {
+  name: Token alterato (401)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}x
+}
+
+tests {
+  test("un token con la firma alterata è rifiutato", function() {
+    expect(res.status).to.equal(401);
+  });
+}
