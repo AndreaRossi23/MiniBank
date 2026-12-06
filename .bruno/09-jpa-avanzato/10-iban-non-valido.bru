@@ -1,0 +1,18 @@
+meta {
+  name: IBAN con cifre di controllo errate (400)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/IT61X0542811101000000123456
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 400: il vincolo @IbanValido verifica il checksum", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.dettagli[0].messaggio).to.equal("l'IBAN non è valido");
+  });
+}

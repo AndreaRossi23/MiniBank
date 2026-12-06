@@ -1,0 +1,17 @@
+meta {
+  name: Saldo invariato dopo il bonifico rifiutato
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/{{ibanBeneficiario}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("rollback: il saldo è ancora 250", function() {
+    expect(res.body.saldo).to.equal(250);
+  });
+}

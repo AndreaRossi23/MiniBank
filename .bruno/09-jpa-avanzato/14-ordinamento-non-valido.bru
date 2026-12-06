@@ -1,0 +1,22 @@
+meta {
+  name: Ordinamento non consentito (400)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti?sort=pippo
+  body: none
+  auth: none
+}
+
+params:query {
+  sort: pippo
+}
+
+tests {
+  test("risponde 400 ORDINAMENTO_NON_VALIDO e non 500", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal("ORDINAMENTO_NON_VALIDO");
+  });
+}
