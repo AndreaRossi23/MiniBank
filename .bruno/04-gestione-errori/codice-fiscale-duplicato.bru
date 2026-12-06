@@ -1,0 +1,33 @@
+meta {
+  name: Codice fiscale già registrato (409)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Anna",
+    "cognome": "Bianchi",
+    "codiceFiscale": "{{codiceFiscale}}",
+    "email": "altra.{{email}}",
+    "dataNascita": "1985-08-01"
+  }
+}
+
+docs {
+  Riusa il codice fiscale del cliente registrato in 03-mapstruct: deve essere rifiutato.
+  Prima della lezione 04 questa richiesta produceva un 500 (vincolo UNIQUE del database).
+}
+
+tests {
+  test("risponde 409 CODICE_FISCALE_GIA_REGISTRATO", function() {
+    expect(res.status).to.equal(409);
+    expect(res.body.code).to.equal("CODICE_FISCALE_GIA_REGISTRATO");
+  });
+}
