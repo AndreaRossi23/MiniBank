@@ -9,7 +9,7 @@ import java.time.LocalDate;
  * in formato ISO {@code "1990-05-14"}:
  * <pre>
  * { "nome": "Mario", "cognome": "Rossi", "codiceFiscale": "RSSMRA90E14F205X",
- *   "email": "mario.rossi@example.com", "dataNascita": "1990-05-14" }
+ *   "email": "mario.rossi@example.com", "dataNascita": "1990-05-14", "citta": "Milano" }
  * </pre>
  * La validazione dei campi (obbligatori, formato del codice fiscale, ...) arriva nella lezione 04.
  */
@@ -18,6 +18,7 @@ public record ClienteRequest(
         String cognome,
         String codiceFiscale,
         String email,
-        LocalDate dataNascita
+        LocalDate dataNascita,
+        String citta
 ) {
 }
