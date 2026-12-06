@@ -22,6 +22,10 @@ spring:
         base-url: http://localhost:1080
 
 minibank:
+  sso:
+    # L'issuer è l'indirizzo pubblico di Keycloak (KC_HOSTNAME nel compose), lo stesso visto dal browser
+    issuer: http://localhost:8180/realms/minibank
+    jwk-set-uri: http://localhost:8180/realms/minibank/protocol/openid-connect/certs
   jwt:
     # Chiave di SVILUPPO, pubblica di proposito (è nel repository): mai usarla altrove
     secret: bWluaWJhbmstY2hpYXZlLWRpLVNWSUxVUFBPLW5vbi11c2FyZS1pbi1wcm9kdXppb25lIQ==
