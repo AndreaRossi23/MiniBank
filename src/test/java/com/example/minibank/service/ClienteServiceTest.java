@@ -3,6 +3,7 @@ package com.example.minibank.service;
 import com.example.minibank.client.antiriciclaggio.AntiriciclaggioClient;
 import com.example.minibank.client.antiriciclaggio.VerificaResponse;
 import com.example.minibank.client.antiriciclaggio.VerificaResponse.Esito;
+import com.example.minibank.config.MiniBankProperties;
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
 import com.example.minibank.repository.ClienteRepository;
@@ -21,6 +22,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -56,11 +58,17 @@ class ClienteServiceTest {
 
     private ClienteService clienteService;
 
+    /** La configurazione è un record: nei test la costruiamo direttamente, senza file YAML. */
+    private static final MiniBankProperties PROPERTIES = new MiniBankProperties(false,
+            new MiniBankProperties.Banca("MiniBank", "99999", "01600"),
+            new MiniBankProperties.Clienti(18),
+            new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")));
+
     @BeforeEach
     void setUp() {
         ClienteMapper mapper = Mappers.getMapper(ClienteMapper.class);
         // Dependency Injection via costruttore (lezione 00): nei test la facciamo noi, a mano
-        clienteService = new ClienteService(clienteRepository, mapper, antiriciclaggioClient);
+        clienteService = new ClienteService(clienteRepository, mapper, antiriciclaggioClient, PROPERTIES);
     }
 
     private static ClienteDto nuovoCliente(LocalDate dataNascita) {

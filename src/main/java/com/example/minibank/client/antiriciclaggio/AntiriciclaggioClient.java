@@ -1,9 +1,9 @@
 package com.example.minibank.client.antiriciclaggio;
 
+import com.example.minibank.config.MiniBankProperties;
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -31,11 +31,10 @@ public class AntiriciclaggioClient {
 
     /**
      * Spring Boot fornisce un {@link RestClient.Builder} già configurato (Jackson, ecc.):
-     * lo personalizziamo con l'indirizzo del servizio, letto da {@code application.properties}.
+     * lo personalizziamo con l'indirizzo del servizio, preso dalla configurazione tipizzata (lezione 08).
      */
-    public AntiriciclaggioClient(RestClient.Builder builder,
-                                 @Value("${minibank.antiriciclaggio.base-url}") String baseUrl) {
-        this.restClient = builder.baseUrl(baseUrl).build();
+    public AntiriciclaggioClient(RestClient.Builder builder, MiniBankProperties properties) {
+        this.restClient = builder.baseUrl(properties.antiriciclaggio().baseUrl().toString()).build();
     }
 
     public VerificaResponse verifica(String codiceFiscale) {
