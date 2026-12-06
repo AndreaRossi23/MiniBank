@@ -1,0 +1,21 @@
+meta {
+  name: Il cliente non può lanciare il canone (403)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/operazioni/canoni?mese=2099-01
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenLucia}}
+}
+
+tests {
+  test("risponde 403", function() {
+    expect(res.status).to.equal(403);
+  });
+}
