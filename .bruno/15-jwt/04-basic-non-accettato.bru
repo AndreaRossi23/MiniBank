@@ -1,0 +1,22 @@
+meta {
+  name: HTTP Basic non è più accettato (401)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{process.env.MINIBANK_OPERATORE_USERNAME}}
+  password: {{process.env.MINIBANK_OPERATORE_PASSWORD}}
+}
+
+tests {
+  test("le API accettano solo token Bearer", function() {
+    expect(res.status).to.equal(401);
+  });
+}

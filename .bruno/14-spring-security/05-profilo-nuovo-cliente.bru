@@ -1,22 +1,21 @@
 meta {
   name: Area cliente del nuovo utente
   type: http
-  seq: 4
+  seq: 5
 }
 
 get {
   url: {{baseUrl}}/api/v1/me
   body: none
-  auth: basic
+  auth: bearer
 }
 
-auth:basic {
-  username: {{nuovoUsername}}
-  password: {{nuovaPassword}}
+auth:bearer {
+  token: {{tokenNuovo}}
 }
 
 tests {
-  test("il nuovo cliente accede con le sue credenziali", function() {
+  test("il nuovo cliente vede il suo profilo", function() {
     expect(res.status).to.equal(200);
     expect(res.body.ruolo).to.equal("CLIENTE");
     expect(res.body.username).to.equal(bru.getVar("nuovoUsername"));
