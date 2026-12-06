@@ -1,0 +1,23 @@
+meta {
+  name: Servizio tassi lento: timeout (circa 7 s)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/cambi/conversione?da=EUR&a=TRY&importo=1
+  body: none
+  auth: none
+}
+
+docs {
+  Il servizio impiega 10 s. Con read-timeout 2 s e 3 tentativi MiniBank si arrende dopo circa 6-7 s
+  invece di tenere il client (e un thread) bloccati per 30 s.
+}
+
+tests {
+  test("il timeout scatta e risponde 503 molto prima dei 30 s", function() {
+    expect(res.status).to.equal(503);
+    expect(res.getResponseTime()).to.be.below(15000);
+  });
+}

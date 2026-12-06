@@ -1,0 +1,23 @@
+meta {
+  name: Servizio tassi in errore: retry e poi 503
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/cambi/conversione?da=EUR&a=ARS&importo=1
+  body: none
+  auth: none
+}
+
+docs {
+  Il servizio risponde sempre 500: MiniBank riprova 2 volte (backoff 200 ms, 400 ms) e poi risponde 503.
+  Su http://localhost:1080/mockserver/dashboard si vedono le 3 richieste ricevute.
+}
+
+tests {
+  test("dopo i tentativi risponde 503", function() {
+    expect(res.status).to.equal(503);
+    expect(res.body.code).to.equal("SERVIZIO_ESTERNO_NON_DISPONIBILE");
+  });
+}
