@@ -31,6 +31,13 @@ public interface ClienteRepository extends JpaRepository<ClienteEntity, Long> {
     // SELECT count(*) > 0 ... WHERE email = ?
     boolean existsByEmail(String email);
 
+    boolean existsByCodiceFiscale(String codiceFiscale);
+
+    // Per l'update: "esiste un ALTRO cliente (id diverso) con questo codice fiscale / email?"
+    boolean existsByCodiceFiscaleAndIdNot(String codiceFiscale, Long id);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
+
     // SELECT ... WHERE upper(cognome) LIKE upper('%' || ? || '%') ORDER BY cognome, nome
     List<ClienteEntity> findByCognomeContainingIgnoreCaseOrderByCognomeAscNomeAsc(String cognome);
 
