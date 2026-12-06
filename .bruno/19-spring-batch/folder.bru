@@ -1,0 +1,10 @@
+meta {
+  name: 19-spring-batch
+  seq: 19
+}
+
+docs {
+  Bonifici massivi da file CSV (file di esempio: bonifici-massivi.csv in questa cartella, copia di docs/esempi).
+  La prima esecuzione della collection avvia il job (202); dalla seconda lo stesso file è rifiutato (409 FILE_GIA_ELABORATO):
+  è la protezione contro i doppi pagamenti. Per rieseguirlo davvero serve un database nuovo (docker compose down -v).
+}
