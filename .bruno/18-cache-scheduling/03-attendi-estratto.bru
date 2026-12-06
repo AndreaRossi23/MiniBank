@@ -1,0 +1,27 @@
+meta {
+  name: Attendi che l'estratto sia pronto
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/estratti/{{idEstratto}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenLucia}}
+}
+
+script:pre-request {
+  // Un client che interroga lo stato a intervalli ("polling"): qui semplicemente aspettiamo 6 secondi
+  await new Promise(function(fatto) { setTimeout(fatto, 6000); });
+}
+
+tests {
+  test("dopo l'elaborazione in background lo stato è PRONTO", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.stato).to.equal("PRONTO");
+  });
+}

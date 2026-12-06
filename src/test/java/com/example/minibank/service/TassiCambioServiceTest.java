@@ -24,28 +24,27 @@ import static org.mockito.Mockito.when;
  * Qui non c'è il proxy di Spring, quindi niente retry: si verifica solo la traduzione degli errori.
  */
 @ExtendWith(MockitoExtension.class)
-class CambioValutaServiceTest {
+class TassiCambioServiceTest {
 
     @Mock
     private TassiCambioClient tassiCambioClient;
 
     @InjectMocks
-    private CambioValutaService cambioValutaService;
+    private TassiCambioService tassiCambioService;
 
     @Test
-    void arrotondaAlCentesimoConHalfEven() {
-        when(tassiCambioClient.tasso("EUR", "JPY"))
-                .thenReturn(new TassoCambio("EUR", "JPY", new BigDecimal("162.355"), LocalDate.of(2026, 12, 5)));
+    void restituisceIlTassoDelServizio() {
+        TassoCambio atteso = new TassoCambio("EUR", "JPY", new BigDecimal("162.355"), LocalDate.of(2026, 12, 5));
+        when(tassiCambioClient.tasso("EUR", "JPY")).thenReturn(atteso);
 
-        assertThat(cambioValutaService.converti("EUR", "JPY", new BigDecimal("1")).importoConvertito())
-                .isEqualByComparingTo("162.36");
+        assertThat(tassiCambioService.tasso("EUR", "JPY")).isEqualTo(atteso);
     }
 
     @Test
     void rispostaSenzaTassoEUnErroreDefinitivo() {
         when(tassiCambioClient.tasso("EUR", "USD")).thenReturn(new TassoCambio("EUR", "USD", null, null));
 
-        assertThatThrownBy(() -> cambioValutaService.converti("EUR", "USD", BigDecimal.TEN))
+        assertThatThrownBy(() -> tassiCambioService.tasso("EUR", "USD"))
                 .isExactlyInstanceOf(ServizioEsternoException.class);
     }
 
@@ -53,7 +52,7 @@ class CambioValutaServiceTest {
     void timeoutEUnErroreTemporaneo() {
         when(tassiCambioClient.tasso("EUR", "USD")).thenThrow(new ResourceAccessException("Read timed out"));
 
-        assertThatThrownBy(() -> cambioValutaService.converti("EUR", "USD", BigDecimal.TEN))
+        assertThatThrownBy(() -> tassiCambioService.tasso("EUR", "USD"))
                 .isInstanceOf(ServizioEsternoTemporaneoException.class);
     }
 
@@ -61,7 +60,7 @@ class CambioValutaServiceTest {
     void rispostaIlleggibileEUnErroreDefinitivo() {
         when(tassiCambioClient.tasso("EUR", "USD")).thenThrow(new RestClientException("JSON non valido"));
 
-        assertThatThrownBy(() -> cambioValutaService.converti("EUR", "USD", BigDecimal.TEN))
+        assertThatThrownBy(() -> tassiCambioService.tasso("EUR", "USD"))
                 .isExactlyInstanceOf(ServizioEsternoException.class);
     }
 }

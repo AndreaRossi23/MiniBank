@@ -47,7 +47,13 @@ public record MiniBankProperties(
 
         @Valid @NotNull Sso sso,
 
-        @Valid @NotNull Cors cors
+        @Valid @NotNull Cors cors,
+
+        @Valid @NotNull Cache cache,
+
+        @Valid @NotNull Canone canone,
+
+        @Valid @NotNull Estratti estratti
 ) {
 
     /** Dati identificativi della banca, usati per generare gli IBAN dei conti. */
@@ -113,6 +119,27 @@ public record MiniBankProperties(
 
     /** Frontend autorizzati a chiamare le API dal browser (lezione 17), es. http://localhost:4200. */
     public record Cors(@NotNull List<String> originiConsentite) {
+    }
+
+    /** Durata dei dati in cache (lezione 18). */
+    public record Cache(@NotNull Duration tassi, @NotNull Duration catalogo) {
+    }
+
+    /**
+     * Canone mensile dei conti (lezione 18).
+     *
+     * @param cron quando addebitarlo, sintassi cron di Spring: secondi minuti ore giorno mese giorno-settimana
+     * @param zona fuso orario del cron (senza, vale quello del server: in un container spesso UTC)
+     */
+    public record Canone(
+            @NotNull @DecimalMin("0.00") BigDecimal importo,
+            @NotBlank String cron,
+            @NotBlank String zona
+    ) {
+    }
+
+    /** Generazione asincrona degli estratti conto (lezione 18). Il ritardo simula un'elaborazione lunga. */
+    public record Estratti(@NotNull Duration ritardoSimulato) {
     }
 
     /** Servizio esterno di verifica antiriciclaggio (lezione 07). */

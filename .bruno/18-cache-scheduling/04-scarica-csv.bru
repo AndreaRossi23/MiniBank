@@ -1,0 +1,27 @@
+meta {
+  name: Scarica l'estratto CSV
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/estratti/{{idEstratto}}/csv
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenLucia}}
+}
+
+tests {
+  test("è un file CSV da scaricare", function() {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-type"]).to.contain("text/csv");
+    expect(res.headers["content-disposition"]).to.contain("attachment");
+  });
+
+  test("ha l'intestazione delle colonne", function() {
+    expect(res.body.split("\n")[0]).to.equal("data;tipo;importo;causale;saldo");
+  });
+}

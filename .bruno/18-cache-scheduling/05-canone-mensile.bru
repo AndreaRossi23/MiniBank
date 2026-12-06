@@ -1,0 +1,24 @@
+meta {
+  name: Canone mensile lanciato dall'operatore
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/operazioni/canoni?mese=2099-01
+  body: none
+  auth: inherit
+}
+
+docs {
+  Un mese futuro, così la richiesta si può rilanciare in ogni esecuzione della collection
+  (la seconda volta tutti i conti risultano "già addebitati": è l'idempotenza).
+}
+
+tests {
+  test("risponde con il riepilogo degli addebiti", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.mese).to.equal("2099-01");
+    expect(res.body.addebitati + res.body.giaAddebitati + res.body.saldoInsufficiente).to.be.above(0);
+  });
+}
