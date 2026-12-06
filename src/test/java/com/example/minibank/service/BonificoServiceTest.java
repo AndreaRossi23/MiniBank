@@ -10,6 +10,7 @@ import com.example.minibank.repository.MovimentoRepository;
 import com.example.minibank.repository.model.ClienteEntity;
 import com.example.minibank.repository.model.ContoEntity;
 import com.example.minibank.service.dto.EsitoBonifico;
+import com.example.minibank.support.ProprietaDiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,7 +18,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.net.URI;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,15 +47,7 @@ class BonificoServiceTest {
 
     @BeforeEach
     void setUp() {
-        MiniBankProperties properties = new MiniBankProperties(
-                new MiniBankProperties.Banca("MiniBank", "99999", "01600"),
-                new MiniBankProperties.Clienti(18),
-                new MiniBankProperties.Bonifici(new BigDecimal("1000.00")),
-                new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")),
-                new MiniBankProperties.Resilienza(2, 10),
-                new MiniBankProperties.Jwt("non-usata-in-questo-test", "minibank", java.time.Duration.ofMinutes(15)),
-                new MiniBankProperties.Sso("http://sso.test", URI.create("http://sso.test/certs"), "minibank-api"),
-                new MiniBankProperties.Cors(java.util.List.of()));
+        MiniBankProperties properties = ProprietaDiTest.conMassimaleBonifico(new BigDecimal("1000.00"));
         bonificoService = new BonificoService(contoRepository, movimentoRepository, properties);
 
         contoMario = new ContoEntity(IBAN_MARIO, cliente("Mario", "Rossi"));
