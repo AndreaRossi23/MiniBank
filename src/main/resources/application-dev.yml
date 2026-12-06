@@ -1,5 +1,5 @@
 # Profilo DEV: applicazione avviata dall'IDE, dipendenze in docker compose
-#   docker compose up -d postgres-db mongo-db mockserver
+#   docker compose up -d postgres-db mongo-db mockserver kafka
 spring:
   # Oltre allo schema, i dati di prova (db/dati-demo/R__dati_demo.sql): solo in questo profilo
   flyway:
@@ -15,6 +15,10 @@ spring:
   data:
     mongodb:
       auto-index-creation: true   # crea gli indici @Indexed all'avvio
+
+  # Kafka di docker compose, porta esposta sul PC (lezione 20)
+  kafka:
+    bootstrap-servers: localhost:9092
 
   http:
     serviceclient:

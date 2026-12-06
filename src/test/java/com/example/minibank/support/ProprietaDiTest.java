@@ -34,6 +34,7 @@ public final class ProprietaDiTest {
                 new MiniBankProperties.Cors(List.of()),
                 new MiniBankProperties.Cache(Duration.ofMinutes(10), Duration.ofHours(1)),
                 new MiniBankProperties.Canone(new BigDecimal("2.00"), "0 0 6 1 * *", "Europe/Rome"),
-                new MiniBankProperties.Estratti(Duration.ZERO));
+                new MiniBankProperties.Estratti(Duration.ZERO),
+                new MiniBankProperties.Antifrode(new BigDecimal("10000.00"), 3, Duration.ofMinutes(1)));
     }
 }
