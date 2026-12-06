@@ -131,6 +131,7 @@ services:
     build: .
     ports:
       - "8080:8080"
+      - "9091:9091"   # Actuator (lezione 23): esposta qui solo per il corso
     environment:
       # Profilo dedicato (src/main/resources/application-docker.yml): indirizzi dei servizi nella rete di Compose
       SPRING_PROFILES_ACTIVE: docker
@@ -154,6 +155,31 @@ services:
         condition: service_healthy
       schema-registry:
         condition: service_healthy
+
+  # Monitoraggio (lezione 23). Prometheus raccoglie le metriche ogni 5 secondi: http://localhost:9090
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - app
+
+  # Grafana: grafici sulle metriche di Prometheus, http://localhost:3000 (accesso anonimo, solo sviluppo)
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
 
   # L'app Angular di home banking (lezione 17): build con Node, servita da nginx su http://localhost:4200
   web:

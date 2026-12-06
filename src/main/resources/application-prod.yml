@@ -35,6 +35,11 @@ minibank:
   antiriciclaggio:
     base-url: ${MINIBANK_ANTIRICICLAGGIO_BASEURL}
 
+# Actuator su una porta interna, raggiungibile solo dal monitoraggio (lezione 23)
+management:
+  server:
+    port: 9091
+
 # La Swagger UI non si espone in produzione
 springdoc:
   swagger-ui:

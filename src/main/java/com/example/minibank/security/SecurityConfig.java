@@ -63,6 +63,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/banca", "/api/v1/prodotti/**", "/api/v1/cambi/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/registrazione", "/api/v1/auth/token").permitAll()
 
+                        // --- Actuator (lezione 23): stato e info pubblici (i dettagli solo agli operatori),
+                        //     metriche per Prometheus pubbliche ma su una porta interna (management.server.port),
+                        //     tutto il resto (metrics, loggers...) solo agli operatori
+                        .requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("OPERATORE")
+
                         // --- Solo operatori della banca
                         .requestMatchers("/api/v1/clienti/**").hasRole("OPERATORE")
                         .requestMatchers(HttpMethod.GET, "/api/v1/conti").hasRole("OPERATORE")
