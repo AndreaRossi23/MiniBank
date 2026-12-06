@@ -3,7 +3,6 @@ package com.example.minibank.integration;
 import com.example.minibank.domain.Iban;
 import com.example.minibank.domain.Importo;
 import com.example.minibank.repository.ClienteRepository;
-import com.example.minibank.repository.ContoRepository;
 import com.example.minibank.repository.MovimentoRepository;
 import com.example.minibank.repository.model.ClienteEntity;
 import com.example.minibank.repository.model.MovimentoEntity;
@@ -14,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.LocalDate;
@@ -32,6 +32,7 @@ import static org.mockito.Mockito.doThrow;
  */
 @SpringBootTest
 @ActiveProfiles("test")
+@Sql("/pulizia-database.sql")
 class BonificoIntegrationTest {
 
     @Autowired
@@ -43,9 +44,6 @@ class BonificoIntegrationTest {
     @Autowired
     private ClienteRepository clienteRepository;
 
-    @Autowired
-    private ContoRepository contoRepository;
-
     @MockitoSpyBean
     private MovimentoRepository movimentoRepository;
 
@@ -54,9 +52,6 @@ class BonificoIntegrationTest {
 
     @BeforeEach
     void apriDueConti() {
-        movimentoRepository.deleteAll();
-        contoRepository.deleteAll();
-        clienteRepository.deleteAll();
         ordinante = contoService.apriConto(cliente("Mario", "RSSMRA80A01F205X").getId(), Importo.di("1000")).iban();
         beneficiario = contoService.apriConto(cliente("Anna", "BNCNNA85M41F205X").getId(), Importo.ZERO).iban();
     }
