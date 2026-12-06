@@ -61,6 +61,12 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 
+		<!-- Lezione 15: resource server OAuth2 con token JWT (include la libreria Nimbus JOSE per firmare e verificare) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+		</dependency>
+
 		<!-- Spring Data JPA, con Hibernate come implementazione di JPA -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

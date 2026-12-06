@@ -72,6 +72,10 @@ minibank:
   resilienza:
     tentativi: 2
     attesa-ms: 200
+  # Token JWT (lezione 15): validi 15 minuti. La chiave (secret) è definita per profilo.
+  jwt:
+    issuer: minibank
+    durata: 15m
   antiriciclaggio:
     # Nessun default qui: ogni profilo deve dire dove si trova il servizio
     base-url:
