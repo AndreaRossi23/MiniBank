@@ -28,7 +28,7 @@
 		<jacoco.version>0.8.15</jacoco.version>
 		<!-- Avro e Schema Registry (lezione 21): stessa versione della piattaforma Confluent del compose -->
 		<avro.version>1.12.1</avro.version>
-		<confluent.version>8.1.1</confluent.version>
+		<confluent.version>8.4.1</confluent.version>
 		<!-- Apache Camel (lezione 22): la 4.23 è costruita proprio su Spring Boot 4.1 -->
 		<camel.version>4.23.0</camel.version>
 	</properties>
