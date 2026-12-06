@@ -1,6 +1,7 @@
 package com.example.minibank.support;
 
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -25,11 +26,21 @@ public final class ContainerCondivisi {
     @ServiceConnection
     static final MongoDBContainer MONGO = new MongoDBContainer("mongo:8.0");
 
+    /** Lezione 20: un broker Kafka vero (modalità KRaft), stessa immagine del compose. */
+    @ServiceConnection
+    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.4.0");
+
     static {
         POSTGRES.start();
         MONGO.start();
+        KAFKA.start();
     }
 
     private ContainerCondivisi() {
+    }
+
+    /** Per i test che usano un producer/consumer Kafka "a mano", fuori da Spring. */
+    public static String kafkaBootstrapServers() {
+        return KAFKA.getBootstrapServers();
     }
 }

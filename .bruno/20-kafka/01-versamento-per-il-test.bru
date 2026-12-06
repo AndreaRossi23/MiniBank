@@ -1,0 +1,21 @@
+meta {
+  name: Versamento per il test
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/conti/IT02X9999901600900000000003/versamenti
+  body: json
+  auth: inherit
+}
+
+body:json {
+  { "importo": 20000.00, "causale": "Versamento (prova antifrode)" }
+}
+
+tests {
+  test("versamento registrato", function() {
+    expect(res.status).to.equal(201);
+  });
+}
