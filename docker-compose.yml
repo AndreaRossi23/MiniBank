@@ -1,5 +1,5 @@
 # Verifica di fine lezione (tutto in container):  docker compose up -d --build
-# Sviluppo quotidiano (solo le dipendenze):        docker compose up -d postgres-db mockserver
+# Sviluppo quotidiano (solo le dipendenze):        docker compose up -d postgres-db mongo-db mockserver
 # Spegnimento (con -v cancella anche i dati):      docker compose down
 #
 # Credenziali (lezione 08): ${VARIABILE:-default} legge dal file .env (vedi .env.example);
@@ -18,6 +18,22 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
+      retries: 10
+
+  # Database documentale per il catalogo prodotti (lezione 11). Client grafico: MongoDB Compass su localhost:27017
+  mongo-db:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MINIBANK_MONGO_USER:-minibank}
+      MONGO_INITDB_ROOT_PASSWORD: ${MINIBANK_MONGO_PASSWORD:-minibank}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
       retries: 10
 
   # Simula il servizio antiriciclaggio esterno (lezione 07). Risposte definite in mockserver/antiriciclaggio.json:
@@ -42,11 +58,15 @@ services:
       # Solo i segreti passano da qui. Relaxed binding: SPRING_DATASOURCE_PASSWORD → spring.datasource.password
       SPRING_DATASOURCE_USERNAME: ${MINIBANK_DB_USER:-minibank}
       SPRING_DATASOURCE_PASSWORD: ${MINIBANK_DB_PASSWORD:-minibank}
+      SPRING_MONGODB_URI: mongodb://${MINIBANK_MONGO_USER:-minibank}:${MINIBANK_MONGO_PASSWORD:-minibank}@mongo-db:27017/minibank?authSource=admin
     depends_on:
       postgres-db:
+        condition: service_healthy
+      mongo-db:
         condition: service_healthy
       mockserver:
         condition: service_started
 
 volumes:
   pgdata:
+  mongodata:

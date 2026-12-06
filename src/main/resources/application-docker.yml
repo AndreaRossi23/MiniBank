@@ -9,6 +9,11 @@ spring:
     url: jdbc:postgresql://postgres-db:5432/minibank
     # username e password: variabili SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD
 
+  # MongoDB: l'indirizzo completo, password compresa, arriva dalla variabile SPRING_MONGODB_URI del compose
+  data:
+    mongodb:
+      auto-index-creation: true
+
 minibank:
   antiriciclaggio:
     base-url: http://mockserver:1080
