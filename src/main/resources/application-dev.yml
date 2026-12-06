@@ -1,0 +1,17 @@
+# Profilo DEV: applicazione avviata dall'IDE, dipendenze in docker compose
+#   docker compose up -d postgres-db mockserver
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/minibank
+    username: minibank
+    password: minibank
+
+minibank:
+  antiriciclaggio:
+    base-url: http://localhost:1080
+
+logging:
+  level:
+    # In sviluppo vogliamo vedere i dettagli del nostro codice e l'SQL generato
+    com.example.minibank: DEBUG
+    org.hibernate.SQL: DEBUG

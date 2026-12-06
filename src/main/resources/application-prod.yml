@@ -1,0 +1,30 @@
+# Profilo PROD: modello di configurazione per la produzione.
+# Nessun indirizzo e nessuna credenziale qui dentro: tutto arriva da variabili d'ambiente
+# (o da un secret manager). Se ne manca una, l'applicazione non parte: è voluto.
+#
+#   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
+#   MINIBANK_ANTIRICICLAGGIO_BASEURL
+spring:
+  jpa:
+    hibernate:
+      # In produzione Hibernate non tocca mai lo schema: lo verifica soltanto.
+      # Lo schema lo creeranno le migrazioni Flyway (lezione 10).
+      ddl-auto: validate
+
+minibank:
+  antiriciclaggio:
+    base-url: ${MINIBANK_ANTIRICICLAGGIO_BASEURL}
+
+# La Swagger UI non si espone in produzione
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+
+logging:
+  # Log in JSON (formato ECS): leggibili dai sistemi di raccolta log (Elastic, Loki, ...).
+  # Il correlation id dell'MDC finisce automaticamente tra i campi del JSON.
+  structured:
+    format:
+      console: ecs

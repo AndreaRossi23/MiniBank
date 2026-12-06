@@ -1,0 +1,16 @@
+# Profilo TEST: attivato dai test con @ActiveProfiles("test").
+# H2 in memoria: veloce e senza Docker. Il database nasce e muore con i test.
+spring:
+  datasource:
+    url: jdbc:h2:mem:minibank;MODE=PostgreSQL
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+minibank:
+  antiriciclaggio:
+    # I test che chiamano davvero il servizio lo sostituiscono con l'indirizzo
+    # del MockServer avviato dal test (@DynamicPropertySource)
+    base-url: http://localhost:1080
