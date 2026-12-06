@@ -46,6 +46,17 @@ spring:
       pageable:
         max-page-size: 100
 
+  # Client HTTP (lezione 12): timeout di DEFAULT per tutti i client RestClient creati da Spring Boot.
+  # Senza timeout, un servizio esterno bloccato blocca anche noi.
+  http:
+    clients:
+      connect-timeout: 2s     # tempo massimo per aprire la connessione
+      read-timeout: 3s        # tempo massimo di attesa della risposta
+    # Client dichiarativi (@HttpExchange), un gruppo per servizio: indirizzo e timeout propri
+    serviceclient:
+      cambi:
+        read-timeout: 2s
+
 # Configurazione di MiniBank: mappata sul record config/MiniBankProperties (validata all'avvio)
 minibank:
   banca:
@@ -57,6 +68,10 @@ minibank:
   bonifici:
     # Importo massimo per singolo bonifico (lezione 09)
     importo-massimo: 50000.00
+  # Retry verso i servizi esterni (lezione 12): 2 nuovi tentativi, attesa 200 ms, poi 400 ms (backoff ×2)
+  resilienza:
+    tentativi: 2
+    attesa-ms: 200
   antiriciclaggio:
     # Nessun default qui: ogni profilo deve dire dove si trova il servizio
     base-url:

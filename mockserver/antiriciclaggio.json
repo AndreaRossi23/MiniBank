@@ -12,8 +12,15 @@
     },
     "httpResponse": {
       "statusCode": 200,
-      "headers": { "Content-Type": ["application/json"] },
-      "body": { "esito": "SEGNALATO", "riferimento": "AML-SIM-0002" }
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "esito": "SEGNALATO",
+        "riferimento": "AML-SIM-0002"
+      }
     }
   },
   {
@@ -33,6 +40,34 @@
     }
   },
   {
+    "id": "antiriciclaggio-lento",
+    "priority": 10,
+    "httpRequest": {
+      "method": "POST",
+      "path": "/api/v1/verifiche",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$[?(@.codiceFiscale =~ /LNT.*/)]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "esito": "CONSENTITO",
+        "riferimento": "AML-SIM-LENTO"
+      },
+      "delay": {
+        "timeUnit": "SECONDS",
+        "value": 10
+      }
+    }
+  },
+  {
     "id": "antiriciclaggio-consentito",
     "priority": 0,
     "httpRequest": {
@@ -41,8 +76,15 @@
     },
     "httpResponse": {
       "statusCode": 200,
-      "headers": { "Content-Type": ["application/json"] },
-      "body": { "esito": "CONSENTITO", "riferimento": "AML-SIM-0001" }
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "esito": "CONSENTITO",
+        "riferimento": "AML-SIM-0001"
+      }
     }
   }
 ]

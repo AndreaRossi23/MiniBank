@@ -1,0 +1,18 @@
+meta {
+  name: Coppia di valute non supportata (422)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/cambi/conversione?da=EUR&a=XYZ&importo=1
+  body: none
+  auth: none
+}
+
+tests {
+  test("il 404 del servizio esterno diventa 422 VALUTA_NON_SUPPORTATA", function() {
+    expect(res.status).to.equal(422);
+    expect(res.body.code).to.equal("VALUTA_NON_SUPPORTATA");
+  });
+}
