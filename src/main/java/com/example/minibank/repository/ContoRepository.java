@@ -1,37 +1,53 @@
 package com.example.minibank.repository;
 
-import com.example.minibank.domain.Conto;
 import com.example.minibank.domain.Iban;
-import org.springframework.stereotype.Repository;
+import com.example.minibank.repository.model.ContoEntity;
+import com.example.minibank.repository.model.ContoRiepilogo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * {@code @Repository} registra la classe come <b>bean</b>: Spring la crea una sola volta
- * e la passa a chi la dichiara nel costruttore.
+ * Lezione 09: il repository dei conti, ora su database (nella lezione 00 era una mappa in memoria).
  * <p>
- * Per ora i conti stanno in una mappa in memoria (si perdono al riavvio). Nella lezione 09
- * i conti diventeranno tabelle su PostgreSQL con relazioni verso clienti e movimenti.
+ * <b>Il problema N+1</b>: {@code findAll(pageable)} carica 20 conti con 1 query; ma il cliente è LAZY,
+ * quindi leggere {@code conto.getCliente().getNome()} per ognuno fa partire <b>altre 20 query</b>.
+ * Con 1000 conti, 1001 query. Due soluzioni:
+ * <ol>
+ *   <li>{@link #findAllBy}: {@code @EntityGraph} chiede a Hibernate di caricare anche il cliente
+ *       nella stessa query (una JOIN). Si ottengono entity complete.</li>
+ *   <li>{@link #riepilogo}: <b>projection</b> su un record, cioè si leggono solo le colonne che servono.
+ *       È la scelta migliore per le liste in sola lettura.</li>
+ * </ol>
+ * Il test {@code ContoRepositoryTest} conta le query e mostra la differenza.
  */
-@Repository
-public class ContoRepository {
+public interface ContoRepository extends JpaRepository<ContoEntity, Long> {
 
-    private final Map<Iban, Conto> conti = new ConcurrentHashMap<>();
+    Optional<ContoEntity> findByIban(Iban iban);
 
-    public Conto save(Conto conto) {
-        conti.put(conto.getIban(), conto);
-        return conto;
-    }
+    boolean existsByIban(Iban iban);
 
-    /** Optional dice esplicitamente "potrebbe non esserci": niente null da controllare a mano. */
-    public Optional<Conto> findByIban(Iban iban) {
-        return Optional.ofNullable(conti.get(iban));
-    }
+    /** Query derivata attraverso la relazione: WHERE cliente_id = ? */
+    List<ContoEntity> findByClienteIdOrderByDataAperturaAsc(Long clienteId);
 
-    public List<Conto> findAll() {
-        return List.copyOf(conti.values());
-    }
+    /** Stessi dati di findAll(pageable), ma con il cliente caricato in JOIN: niente N+1. */
+    @EntityGraph(attributePaths = "cliente")
+    Page<ContoEntity> findAllBy(Pageable pageable);
+
+    /**
+     * Projection con <i>constructor expression</i> JPQL: {@code SELECT new ...} crea direttamente il record.
+     * {@code countQuery} serve alla paginazione per sapere quanti risultati ci sono in totale.
+     */
+    @Query(value = """
+            SELECT new com.example.minibank.repository.model.ContoRiepilogo(
+                       c.iban, c.saldo, cl.id, CONCAT(cl.nome, ' ', cl.cognome))
+            FROM ContoEntity c JOIN c.cliente cl
+            """,
+            countQuery = "SELECT count(c) FROM ContoEntity c")
+    Page<ContoRiepilogo> riepilogo(Pageable pageable);
 }
