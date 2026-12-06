@@ -17,7 +17,14 @@ spring:
         base-url: http://localhost:1080
         read-timeout: 500ms
 
+  # Lezione 18: nei test niente cache (ogni test parte pulito; la cache ha il suo test dedicato)
+  cache:
+    type: none
+
 minibank:
+  # ... e niente job che partono da soli durante i test
+  scheduling:
+    abilitato: false
   cors:
     origini-consentite: http://localhost:4200
   sso:
