@@ -1,0 +1,45 @@
+package com.example.minibank.exception;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+/**
+ * Catalogo degli errori di MiniBank: ogni errore ha un <b>codice stabile</b> (che il client
+ * può usare nel codice, es. per mostrare un messaggio tradotto), uno status HTTP e un messaggio.
+ * <p>
+ * Tenerli tutti qui evita status e messaggi scritti "a caso" in giro per il codice
+ * e dà a chi usa le API un elenco chiaro di cosa può andare storto.
+ */
+@Getter
+@RequiredArgsConstructor
+public enum ErrorCode {
+
+    // 400 - la richiesta è sbagliata: il client deve correggerla
+    RICHIESTA_NON_VALIDA(HttpStatus.BAD_REQUEST, "La richiesta contiene dati non validi"),
+    JSON_NON_LEGGIBILE(HttpStatus.BAD_REQUEST, "Il corpo della richiesta non è un JSON valido"),
+    PARAMETRO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Il parametro '%s' non è valido"),
+
+    // 404 - la risorsa non esiste
+    CLIENTE_NON_TROVATO(HttpStatus.NOT_FOUND, "Cliente con id %d non trovato"),
+    RISORSA_NON_TROVATA(HttpStatus.NOT_FOUND, "Risorsa non trovata"),
+
+    // 409 - conflitto con lo stato attuale dei dati
+    CODICE_FISCALE_GIA_REGISTRATO(HttpStatus.CONFLICT, "Esiste già un cliente con codice fiscale %s"),
+    EMAIL_GIA_REGISTRATA(HttpStatus.CONFLICT, "L'email %s è già usata da un altro cliente"),
+    DATI_DUPLICATI(HttpStatus.CONFLICT, "I dati inviati sono in conflitto con dati già presenti"),
+
+    // 422 - richiesta ben fatta, ma una regola di business la rifiuta
+    CLIENTE_MINORENNE(HttpStatus.UNPROCESSABLE_CONTENT, "MiniBank accetta solo clienti maggiorenni"),
+
+    // 500 - errore nostro: il client non può farci niente
+    ERRORE_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Errore interno, riprova più tardi");
+
+    private final HttpStatus status;
+    private final String messaggio;
+
+    /** Il messaggio con i segnaposto (%s, %d) riempiti. */
+    public String formatta(Object... argomenti) {
+        return messaggio.formatted(argomenti);
+    }
+}

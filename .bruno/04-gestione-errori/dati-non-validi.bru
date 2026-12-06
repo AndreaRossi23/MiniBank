@@ -1,0 +1,32 @@
+meta {
+  name: Dati non validi (400)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Mario",
+    "codiceFiscale": "ABC",
+    "email": "non-una-email",
+    "dataNascita": "2999-01-01"
+  }
+}
+
+tests {
+  test("risponde 400 RICHIESTA_NON_VALIDA", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal("RICHIESTA_NON_VALIDA");
+  });
+
+  test("elenca tutti i campi sbagliati, non solo il primo", function() {
+    const campi = res.body.dettagli.map(function(d) { return d.campo; });
+    expect(campi).to.include.members(["cognome", "codiceFiscale", "email", "dataNascita"]);
+  });
+}
