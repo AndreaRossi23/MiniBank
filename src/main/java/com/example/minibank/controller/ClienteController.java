@@ -5,6 +5,8 @@ import com.example.minibank.controller.model.ClienteResponse;
 import com.example.minibank.service.ClienteService;
 import com.example.minibank.service.dto.ClienteDto;
 import com.example.minibank.service.mapper.ClienteMapper;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,8 +24,15 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * API dell'anagrafica clienti. Il controller conosce solo request/response
- * e le converte nel {@link ClienteDto} con cui lavora il service.
+ * API dell'anagrafica clienti.
+ * <p>
+ * <b>Lezione 04:</b> confronta con la lezione 03, il controller è più semplice. Niente più
+ * {@code Optional.map(...).orElse(notFound())}: il "percorso felice" è l'unico scritto qui,
+ * gli errori li gestisce {@code GlobalExceptionHandler}.
+ * <ul>
+ *   <li>{@code @Valid}: valida il body con le annotazioni di {@link ClienteRequest} → 400 se non va.</li>
+ *   <li>{@code @Positive}: valida un parametro del metodo (l'id deve essere maggiore di zero) → 400.</li>
+ * </ul>
  */
 @RestController
 @RequestMapping("/api/v1/clienti")
@@ -33,9 +42,9 @@ public class ClienteController {
     private final ClienteService clienteService;
     private final ClienteMapper clienteMapper;
 
-    /** POST /api/v1/clienti → 201 Created + header Location con l'URL del nuovo cliente. */
+    /** POST /api/v1/clienti → 201 Created; 400 dati non validi; 409 duplicato; 422 minorenne. */
     @PostMapping
-    public ResponseEntity<ClienteResponse> registra(@RequestBody ClienteRequest request) {
+    public ResponseEntity<ClienteResponse> registra(@Valid @RequestBody ClienteRequest request) {
         ClienteDto cliente = clienteService.registra(clienteMapper.toDto(request));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -46,41 +55,34 @@ public class ClienteController {
 
     /** GET /api/v1/clienti → 200 OK con la lista (anche vuota). */
     @GetMapping
-    public ResponseEntity<List<ClienteResponse>> elenco() {
-        return ResponseEntity.ok(clienteService.elenco().stream().map(clienteMapper::toResponse).toList());
+    public List<ClienteResponse> elenco() {
+        return clienteService.elenco().stream().map(clienteMapper::toResponse).toList();
     }
 
-    /** GET /api/v1/clienti/{id} → 200 OK se esiste, 404 Not Found altrimenti. */
+    /** GET /api/v1/clienti/{id} → 200 OK; 404 se non esiste; 400 se l'id non è un numero positivo. */
     @GetMapping("/{id}")
-    public ResponseEntity<ClienteResponse> trova(@PathVariable Long id) {
-        return clienteService.trova(id)
-                .map(clienteMapper::toResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ClienteResponse trova(@PathVariable @Positive(message = "l'id deve essere un numero positivo") Long id) {
+        return clienteMapper.toResponse(clienteService.trova(id));
     }
 
     /** GET /api/v1/clienti/search?cognome=ross oppure ?citta=Milano (parametri facoltativi). */
     @GetMapping("/search")
-    public ResponseEntity<List<ClienteResponse>> cerca(
-            @RequestParam(required = false) String cognome,
-            @RequestParam(required = false) String citta) {
-        return ResponseEntity.ok(clienteService.cerca(cognome, citta).stream().map(clienteMapper::toResponse).toList());
+    public List<ClienteResponse> cerca(@RequestParam(required = false) String cognome,
+                                       @RequestParam(required = false) String citta) {
+        return clienteService.cerca(cognome, citta).stream().map(clienteMapper::toResponse).toList();
     }
 
-    /** PUT /api/v1/clienti/{id} → 200 OK con il cliente aggiornato, 404 se non esiste. */
+    /** PUT /api/v1/clienti/{id} → 200 OK; 404; 400; 409; 422. */
     @PutMapping("/{id}")
-    public ResponseEntity<ClienteResponse> aggiorna(@PathVariable Long id, @RequestBody ClienteRequest request) {
-        return clienteService.aggiorna(id, clienteMapper.toDto(request))
-                .map(clienteMapper::toResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ClienteResponse aggiorna(@PathVariable @Positive(message = "l'id deve essere un numero positivo") Long id,
+                                    @Valid @RequestBody ClienteRequest request) {
+        return clienteMapper.toResponse(clienteService.aggiorna(id, clienteMapper.toDto(request)));
     }
 
-    /** DELETE /api/v1/clienti/{id} → 204 No Content, 404 se non esiste. */
+    /** DELETE /api/v1/clienti/{id} → 204 No Content; 404 se non esiste. */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> elimina(@PathVariable Long id) {
-        return clienteService.elimina(id)
-                ? ResponseEntity.noContent().build()
-                : ResponseEntity.notFound().build();
+    public ResponseEntity<Void> elimina(@PathVariable @Positive(message = "l'id deve essere un numero positivo") Long id) {
+        clienteService.elimina(id);
+        return ResponseEntity.noContent().build();
     }
 }
