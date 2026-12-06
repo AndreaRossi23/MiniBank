@@ -1,13 +1,16 @@
 package com.example.minibank.exception;
 
 import com.example.minibank.exception.ApiErrorResponse.CampoNonValido;
+import com.example.minibank.domain.SaldoInsufficienteException;
 import com.example.minibank.logging.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,6 +41,33 @@ public class GlobalExceptionHandler {
         // Solo il codice: il messaggio può contenere dati personali (es. il codice fiscale duplicato)
         log.warn("Richiesta rifiutata {} su {} {}", ex.getErrorCode(), request.getMethod(), request.getRequestURI());
         return risposta(ex.getErrorCode(), ex.getMessage(), request, List.of());
+    }
+
+    /** Regola del dominio (lezione 00) violata durante un addebito: il bonifico viene annullato (rollback). */
+    @ExceptionHandler(SaldoInsufficienteException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciSaldoInsufficiente(SaldoInsufficienteException ex,
+                                                                      HttpServletRequest request) {
+        // Il messaggio dell'eccezione contiene IBAN e importi: al client e nei log va solo il codice
+        log.warn("Richiesta rifiutata {} su {} {}", ErrorCode.SALDO_INSUFFICIENTE, request.getMethod(), request.getRequestURI());
+        return risposta(ErrorCode.SALDO_INSUFFICIENTE, ErrorCode.SALDO_INSUFFICIENTE.formatta(), request, List.of());
+    }
+
+    /**
+     * Optimistic locking (lezione 09): due operazioni hanno modificato lo stesso conto insieme
+     * e @Version ha bloccato la seconda. Nessun dato perso: il client può riprovare.
+     */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciConflittoVersione(ObjectOptimisticLockingFailureException ex,
+                                                                     HttpServletRequest request) {
+        log.warn("Conflitto di versione su {} {}", request.getMethod(), request.getRequestURI());
+        return risposta(ErrorCode.OPERAZIONE_CONCORRENTE, ErrorCode.OPERAZIONE_CONCORRENTE.formatta(), request, List.of());
+    }
+
+    /** Ordinamento su un campo che non esiste (es. ?sort=pippo): errore del client, non un 500. */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciOrdinamentoNonValido(PropertyReferenceException ex,
+                                                                        HttpServletRequest request) {
+        return risposta(ErrorCode.PARAMETRO_NON_VALIDO, ErrorCode.PARAMETRO_NON_VALIDO.formatta("sort"), request, List.of());
     }
 
     /** @Valid sul body: uno o più campi della request non rispettano i vincoli. */

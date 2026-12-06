@@ -38,11 +38,13 @@ public interface ClienteMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "dataRegistrazione", ignore = true)
+    @Mapping(target = "conti", ignore = true) // lezione 09: i conti si aprono con le loro API
     ClienteEntity toEntity(ClienteDto dto);
 
     /** {@code @MappingTarget}: invece di creare un oggetto nuovo, aggiorna quello passato (usato dall'update). */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "dataRegistrazione", ignore = true)
+    @Mapping(target = "conti", ignore = true)
     void aggiorna(@MappingTarget ClienteEntity entity, ClienteDto dto);
 
     /**

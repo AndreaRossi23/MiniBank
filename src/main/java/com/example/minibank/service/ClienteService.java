@@ -111,7 +111,12 @@ public class ClienteService {
 
     @Transactional
     public void elimina(Long id) {
-        clienteRepository.delete(trovaEntity(id));
+        ClienteEntity cliente = trovaEntity(id);
+        // Lezione 09: la relazione bidirezionale permette di chiedere all'entity se ha dei conti
+        if (!cliente.getConti().isEmpty()) {
+            throw new MiniBankException(ErrorCode.CLIENTE_CON_CONTI, id);
+        }
+        clienteRepository.delete(cliente);
         log.info("Eliminato cliente id={}", id);
     }
 
