@@ -1,0 +1,48 @@
+meta {
+  name: Registra e controlla i campi mappati
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Anna",
+    "cognome": "Bianchi",
+    "codiceFiscale": "{{codiceFiscale}}",
+    "email": "{{email}}",
+    "dataNascita": "1985-08-01",
+    "citta": "Napoli"
+  }
+}
+
+script:pre-request {
+  const lettere = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const L = () => lettere[Math.floor(Math.random() * lettere.length)];
+  const N = () => Math.floor(Math.random() * 10);
+  bru.setVar("codiceFiscale", [L(), L(), L(), L(), L(), L(), N(), N(), L(), N(), N(), L(), N(), N(), N(), L()].join(""));
+  bru.setVar("email", "anna.bianchi." + Date.now() + "@example.com");
+}
+
+tests {
+  test("risponde 201 Created", function() {
+    expect(res.status).to.equal(201);
+  });
+
+  test("nominativo = nome + cognome (expression)", function() {
+    expect(res.body.nominativo).to.equal("Anna Bianchi");
+  });
+
+  test("eta calcolata dalla data di nascita (metodo di supporto)", function() {
+    expect(res.body.eta).to.be.a("number").and.to.be.above(40);
+  });
+
+  test("clienteDal valorizzato da dataRegistrazione (nome diverso)", function() {
+    expect(res.body.clienteDal).to.match(/^\d{4}-\d{2}-\d{2}$/);
+  });
+}
