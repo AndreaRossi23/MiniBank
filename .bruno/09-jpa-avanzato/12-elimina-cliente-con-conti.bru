@@ -1,0 +1,18 @@
+meta {
+  name: Eliminare un cliente con conti (409)
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/clienti/{{titolareId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 409 CLIENTE_CON_CONTI", function() {
+    expect(res.status).to.equal(409);
+    expect(res.body.code).to.equal("CLIENTE_CON_CONTI");
+  });
+}

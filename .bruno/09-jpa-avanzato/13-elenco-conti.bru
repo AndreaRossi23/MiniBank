@@ -1,0 +1,20 @@
+meta {
+  name: Elenco conti ordinato per saldo (projection)
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti?size=5&sort=saldo,desc
+  body: none
+  auth: none
+}
+
+tests {
+  test("pagina ordinata per saldo decrescente", function() {
+    expect(res.status).to.equal(200);
+    const saldi = res.body.content.map(function(c) { return c.saldo; });
+    const ordinati = saldi.slice().sort(function(a, b) { return b - a; });
+    expect(saldi).to.deep.equal(ordinati);
+  });
+}

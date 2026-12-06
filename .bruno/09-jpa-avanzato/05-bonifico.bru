@@ -1,0 +1,32 @@
+meta {
+  name: Bonifico
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bonifici
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "ibanOrdinante": "{{ibanOrdinante}}",
+    "ibanBeneficiario": "{{ibanBeneficiario}}",
+    "importo": 250.00,
+    "causale": "Affitto dicembre"
+  }
+}
+
+script:post-response {
+  bru.setVar("riferimentoBonifico", res.body.riferimento);
+}
+
+tests {
+  test("risponde 201 con riferimento e saldo dell'ordinante", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.riferimento).to.match(/^[0-9a-f-]{36}$/);
+    expect(res.body.saldoOrdinante).to.equal(850);
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Versamento
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/conti/{{ibanOrdinante}}/versamenti
+  body: json
+  auth: none
+}
+
+body:json {
+  { "importo": 100.00, "causale": "Versamento contanti" }
+}
+
+tests {
+  test("risponde 201 con il saldo aggiornato", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.tipo).to.equal("ACCREDITO");
+    expect(res.body.saldoDopo).to.equal(1100);
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Estratto conto paginato
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/{{ibanOrdinante}}/movimenti?page=0&size=2
+  body: none
+  auth: none
+}
+
+tests {
+  test("pagina di 2 movimenti su 3 totali", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.content).to.have.lengthOf(2);
+    expect(res.body.page.totalElements).to.equal(3);
+    expect(res.body.page.totalPages).to.equal(2);
+  });
+
+  test("il più recente per primo: l'addebito del bonifico", function() {
+    const primo = res.body.content[0];
+    expect(primo.tipo).to.equal("ADDEBITO");
+    expect(primo.riferimento).to.equal(bru.getVar("riferimentoBonifico"));
+    expect(primo.saldoDopo).to.equal(850);
+  });
+}
