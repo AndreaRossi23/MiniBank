@@ -1,0 +1,37 @@
+meta {
+  name: Token dall'SSO aziendale (Keycloak)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{keycloakUrl}}/realms/minibank/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  client_id: minibank-backoffice
+  username: {{process.env.MINIBANK_SSO_USERNAME}}
+  password: {{process.env.MINIBANK_SSO_PASSWORD}}
+}
+
+script:post-response {
+  bru.setVar("tokenSso", res.body.access_token);
+}
+
+tests {
+  const payload = JSON.parse(Buffer.from(res.body.access_token.split(".")[1], "base64url").toString());
+  const header = JSON.parse(Buffer.from(res.body.access_token.split(".")[0], "base64url").toString());
+
+  test("Keycloak rilascia un token RS256 per MiniBank", function() {
+    expect(res.status).to.equal(200);
+    expect(header.alg).to.equal("RS256");
+    expect(payload.aud).to.include("minibank-api");
+  });
+
+  test("i ruoli sono in realm_access.roles", function() {
+    expect(payload.realm_access.roles).to.include("OPERATORE");
+  });
+}

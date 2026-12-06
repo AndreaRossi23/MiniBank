@@ -1,0 +1,12 @@
+meta {
+  name: 16-oauth2
+  seq: 16
+}
+
+docs {
+  Single Sign-On dei dipendenti con Keycloak (docker compose, porta 8180).
+  Il token si chiede a KEYCLOAK, non a MiniBank: MiniBank si limita a verificarlo.
+
+  Nota: qui si usa il grant "password" perché Bruno da riga di comando non può aprire un browser.
+  Un'applicazione vera usa l'Authorization Code flow con PKCE (login sulla pagina di Keycloak).
+}

@@ -76,6 +76,9 @@ minibank:
   jwt:
     issuer: minibank
     durata: 15m
+  # SSO dei dipendenti (lezione 16): il token deve essere emesso PER MiniBank
+  sso:
+    audience: minibank-api
   antiriciclaggio:
     # Nessun default qui: ogni profilo deve dire dove si trova il servizio
     base-url:

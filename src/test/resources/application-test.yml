@@ -18,6 +18,10 @@ spring:
         read-timeout: 500ms
 
 minibank:
+  sso:
+    # Identity provider finto: il test SsoIntegrationTest pubblica le chiavi con MockServer
+    issuer: http://sso.test/realms/minibank
+    jwk-set-uri: http://localhost:1/non-usato
   jwt:
     secret: bWluaWJhbmstY2hpYXZlLWRpLVNWSUxVUFBPLW5vbi11c2FyZS1pbi1wcm9kdXppb25lIQ==
   resilienza:
