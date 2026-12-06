@@ -40,3 +40,6 @@ minibank:
   # jwt.secret: dalla variabile MINIBANK_JWT_SECRET del compose (relaxed binding → minibank.jwt.secret)
   antiriciclaggio:
     base-url: http://mockserver:1080
+  # Lezione 22: cartella condivisa con il PC (volume nel compose: ./scambio/accrediti)
+  accrediti:
+    cartella: /scambio/accrediti

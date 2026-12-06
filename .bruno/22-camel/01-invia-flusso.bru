@@ -1,0 +1,53 @@
+meta {
+  name: Invia flusso XML
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/operazioni/accrediti
+  body: xml
+  auth: inherit
+}
+
+body:xml {
+  <flussoAccrediti idFlusso="FLX-20261206-001" bancaMittente="03069">
+      <accredito>
+          <riferimento>E2E-20261206-0001</riferimento>
+          <ordinante>Studio Bianchi Srl</ordinante>
+          <ibanBeneficiario>IT56X9999901600900000000001</ibanBeneficiario>
+          <importo>150.00</importo>
+          <causale>Rimborso spese novembre</causale>
+      </accredito>
+      <accredito>
+          <riferimento>E2E-20261206-0002</riferimento>
+          <ordinante>Officine Verdi Spa</ordinante>
+          <ibanBeneficiario>IT72X9999901600900000000004</ibanBeneficiario>
+          <importo>1850.00</importo>
+          <causale>Stipendio novembre</causale>
+      </accredito>
+      <accredito>
+          <riferimento>E2E-20261206-0003</riferimento>
+          <ordinante>Mario Neri</ordinante>
+          <ibanBeneficiario>IT60X0542811101000000123456</ibanBeneficiario>
+          <importo>75.00</importo>
+          <causale>Regalo</causale>
+      </accredito>
+      <accredito>
+          <riferimento>E2E-20261206-0004</riferimento>
+          <ordinante>Mario Neri</ordinante>
+          <ibanBeneficiario>IT00X9999901600900000000001</ibanBeneficiario>
+          <importo>20.00</importo>
+      </accredito>
+  </flussoAccrediti>
+}
+
+tests {
+  test("i 2 accrediti validi sono registrati (o già registrati), 2 scartati con il motivo", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.registrati + res.body.giaRegistrati).to.equal(2);
+    expect(res.body.scarti).to.have.lengthOf(2);
+    expect(res.body.scarti[0].motivo).to.contain("non trovato");
+    expect(res.body.scarti[1].motivo).to.contain("IBAN");
+  });
+}
