@@ -2,6 +2,7 @@ package com.example.minibank.security;
 
 import com.example.minibank.domain.Iban;
 import com.example.minibank.repository.ContoRepository;
+import com.example.minibank.repository.RichiestaEstrattoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class Autorizzazioni {
 
     private final ContoRepository contoRepository;
+    private final RichiestaEstrattoRepository richiestaEstrattoRepository;
 
     /**
      * L'operatore può accedere a qualunque conto; il cliente solo ai propri.
@@ -45,6 +47,18 @@ public class Autorizzazioni {
         } catch (IllegalArgumentException ibanNonValido) {
             return false;
         }
+    }
+
+    /** Lezione 18: un estratto conto è visibile a chi può vedere il suo conto. */
+    @Transactional(readOnly = true)
+    public boolean puoAccedereAllEstratto(String idEstratto, Authentication authentication) {
+        if (haRuolo(authentication, "ROLE_OPERATORE")) {
+            return true;
+        }
+        Long clienteId = clienteId(authentication);
+        return clienteId != null && richiestaEstrattoRepository.findById(idEstratto)
+                .map(estratto -> clienteId.equals(estratto.getConto().getCliente().getId()))
+                .orElse(false);
     }
 
     /**
