@@ -1,0 +1,31 @@
+meta {
+  name: Correlation id inviato dal client
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: none
+}
+
+headers {
+  X-Correlation-Id: corso-06-bruno
+}
+
+docs {
+  Dopo l'esecuzione cerca "corso-06-bruno" nei log dell'applicazione:
+    docker compose logs app | grep corso-06-bruno
+  Troverai tutte le righe di questa richiesta, compreso il log di accesso con status e durata.
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("restituisce lo stesso correlation id ricevuto", function() {
+    expect(res.headers["x-correlation-id"]).to.equal("corso-06-bruno");
+  });
+}
