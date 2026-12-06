@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -24,6 +25,9 @@ import java.util.Set;
 /**
  * API dei conti. Il controller converte i dati "grezzi" della request (stringhe, BigDecimal)
  * nei value object del dominio ({@link Iban}, {@link Importo}): il service lavora solo con dati validi.
+ * <p>
+ * Lezione 14: {@code @PreAuthorize} viene valutato <b>prima</b> del metodo. {@code #iban} è il parametro del metodo,
+ * {@code @autorizzazioni} il bean {@code Autorizzazioni}: un cliente vede solo i propri conti.
  */
 @RestController
 @RequiredArgsConstructor
@@ -61,6 +65,7 @@ public class ContoController implements ContoApi {
     }
 
     @Override
+    @PreAuthorize("@autorizzazioni.puoAccedereAlConto(#iban, authentication)")
     public ContoResponse trova(String iban) {
         return contoMapper.toResponse(contoService.trova(Iban.di(iban)));
     }
@@ -73,6 +78,7 @@ public class ContoController implements ContoApi {
     }
 
     @Override
+    @PreAuthorize("@autorizzazioni.puoAccedereAlConto(#iban, authentication)")
     public PagedModel<MovimentoResponse> movimenti(String iban, Pageable pageable) {
         Ordinamento.verifica(pageable, ORDINAMENTI_MOVIMENTI);
         return new PagedModel<>(contoService.movimenti(Iban.di(iban), pageable).map(contoMapper::toResponse));
