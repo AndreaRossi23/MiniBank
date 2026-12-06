@@ -11,7 +11,19 @@ spring:
     hibernate:
       ddl-auto: validate
 
+  # Nei test timeout e attese brevi: un test che aspetta secondi rallenta tutta la build
+  http:
+    clients:
+      read-timeout: 500ms
+    serviceclient:
+      cambi:
+        base-url: http://localhost:1080
+        read-timeout: 500ms
+
 minibank:
+  resilienza:
+    tentativi: 2
+    attesa-ms: 10
   antiriciclaggio:
     # I test che chiamano davvero il servizio lo sostituiscono con l'indirizzo
     # del MockServer avviato dal test (@DynamicPropertySource)
