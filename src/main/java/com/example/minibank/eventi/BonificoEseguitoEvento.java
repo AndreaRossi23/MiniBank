@@ -6,6 +6,9 @@ import java.time.Instant;
 /**
  * L'evento "è stato eseguito un bonifico" (lezione 20), pubblicato sul topic Kafka {@code minibank.bonifici}.
  * <p>
+ * Dalla lezione 21 è l'evento <b>interno</b> dell'applicazione: su Kafka viaggia il contratto Avro
+ * {@code eventi.avro.BonificoEseguito}, generato dallo schema (traduzione in {@link ContrattoEventi}).
+ * <p>
  * Regole per un buon evento:
  * <ul>
  *   <li>nome al <b>passato</b>: racconta un fatto avvenuto, non chiede di fare qualcosa;</li>

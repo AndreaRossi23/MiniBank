@@ -1,5 +1,5 @@
 # Verifica di fine lezione (tutto in container):  docker compose up -d --build
-# Sviluppo quotidiano (solo le dipendenze):        docker compose up -d postgres-db mongo-db mockserver kafka
+# Sviluppo quotidiano (solo le dipendenze):        docker compose up -d postgres-db mongo-db mockserver kafka schema-registry
 # Spegnimento (con -v cancella anche i dati):      docker compose down
 #
 # Credenziali (lezione 08): ${VARIABILE:-default} legge dal file .env (vedi .env.example);
@@ -93,6 +93,27 @@ services:
       timeout: 10s
       retries: 10
 
+  # Registro degli schemi Avro (lezione 21): http://localhost:8081/subjects
+  schema-registry:
+    image: confluentinc/cp-schema-registry:8.1.1
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      # Gli schemi sono salvati in un topic di Kafka (_schemas)
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:29092
+      # Regola di default: una nuova versione deve saper leggere i dati scritti con la precedente
+      SCHEMA_REGISTRY_SCHEMA_COMPATIBILITY_LEVEL: backward
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8081/subjects > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   # Interfaccia web per guardare topic, messaggi e consumer group: http://localhost:8085
   kafka-ui:
     image: kafbat/kafka-ui:latest
@@ -101,6 +122,7 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: minibank
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://schema-registry:8081   # mostra i messaggi Avro decodificati
     depends_on:
       kafka:
         condition: service_healthy
@@ -126,6 +148,8 @@ services:
       mockserver:
         condition: service_started
       kafka:
+        condition: service_healthy
+      schema-registry:
         condition: service_healthy
 
   # L'app Angular di home banking (lezione 17): build con Node, servita da nginx su http://localhost:4200

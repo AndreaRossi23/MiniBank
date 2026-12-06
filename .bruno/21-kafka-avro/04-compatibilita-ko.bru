@@ -1,0 +1,28 @@
+meta {
+  name: Nuova versione incompatibile
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{schemaRegistryUrl}}/compatibility/subjects/minibank.bonifici-value/versions/latest
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/vnd.schemaregistry.v1+json
+}
+
+body:json {
+  {
+    "schema": "{\"type\":\"record\",\"name\":\"BonificoEseguito\",\"namespace\":\"com.example.minibank.eventi.avro\",\"fields\":[{\"name\":\"idEvento\",\"type\":\"string\"},{\"name\":\"canale\",\"type\":\"string\"}]}"
+  }
+}
+
+tests {
+  test("un campo nuovo SENZA default non è compatibile (BACKWARD)", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.is_compatible).to.equal(false);
+  });
+}

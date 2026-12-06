@@ -1,5 +1,5 @@
 # Profilo DEV: applicazione avviata dall'IDE, dipendenze in docker compose
-#   docker compose up -d postgres-db mongo-db mockserver kafka
+#   docker compose up -d postgres-db mongo-db mockserver kafka schema-registry
 spring:
   # Oltre allo schema, i dati di prova (db/dati-demo/R__dati_demo.sql): solo in questo profilo
   flyway:
@@ -19,6 +19,8 @@ spring:
   # Kafka di docker compose, porta esposta sul PC (lezione 20)
   kafka:
     bootstrap-servers: localhost:9092
+    properties:
+      "[schema.registry.url]": http://localhost:8081   # lezione 21
 
   http:
     serviceclient:

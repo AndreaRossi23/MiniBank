@@ -17,6 +17,11 @@ spring:
         base-url: http://localhost:1080
         read-timeout: 500ms
 
+  # Lezione 21: Schema Registry "finto" in memoria, fornito dalla libreria Confluent (prefisso mock://)
+  kafka:
+    properties:
+      "[schema.registry.url]": mock://minibank-test
+
   # Lezione 18: nei test niente cache (ogni test parte pulito; la cache ha il suo test dedicato)
   cache:
     type: none

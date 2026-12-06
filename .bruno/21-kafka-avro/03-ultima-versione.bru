@@ -1,0 +1,20 @@
+meta {
+  name: Ultima versione dello schema
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{schemaRegistryUrl}}/subjects/minibank.bonifici-value/versions/latest
+  body: none
+  auth: none
+}
+
+tests {
+  test("è lo schema BonificoEseguito con il campo valuta", function() {
+    expect(res.status).to.equal(200);
+    var schema = JSON.parse(res.body.schema);
+    expect(schema.name).to.equal("BonificoEseguito");
+    expect(schema.fields.map(function(f) { return f.name; })).to.include("valuta");
+  });
+}
