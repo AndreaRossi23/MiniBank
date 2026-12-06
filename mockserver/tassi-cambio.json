@@ -1,0 +1,143 @@
+[
+  {
+    "id": "tasso-EUR-USD",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/EUR/USD"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "da": "EUR",
+        "a": "USD",
+        "tasso": 1.0842,
+        "data": "2026-12-05"
+      }
+    }
+  },
+  {
+    "id": "tasso-EUR-GBP",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/EUR/GBP"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "da": "EUR",
+        "a": "GBP",
+        "tasso": 0.8571,
+        "data": "2026-12-05"
+      }
+    }
+  },
+  {
+    "id": "tasso-EUR-CHF",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/EUR/CHF"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "da": "EUR",
+        "a": "CHF",
+        "tasso": 0.9412,
+        "data": "2026-12-05"
+      }
+    }
+  },
+  {
+    "id": "tasso-EUR-JPY",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/EUR/JPY"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "da": "EUR",
+        "a": "JPY",
+        "tasso": 162.35,
+        "data": "2026-12-05"
+      }
+    }
+  },
+  {
+    "id": "tasso-USD-EUR",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/USD/EUR"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "da": "USD",
+        "a": "EUR",
+        "tasso": 0.9223,
+        "data": "2026-12-05"
+      }
+    }
+  },
+  {
+    "id": "tasso-lento",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/EUR/TRY"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "da": "EUR",
+        "a": "TRY",
+        "tasso": 37.1,
+        "data": "2026-12-05"
+      },
+      "delay": {
+        "timeUnit": "SECONDS",
+        "value": 10
+      }
+    }
+  },
+  {
+    "id": "tasso-errore",
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/v1/tassi/EUR/ARS"
+    },
+    "httpResponse": {
+      "statusCode": 500,
+      "body": "Errore simulato del servizio tassi"
+    }
+  }
+]

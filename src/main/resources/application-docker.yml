@@ -14,6 +14,11 @@ spring:
     mongodb:
       auto-index-creation: true
 
+  http:
+    serviceclient:
+      cambi:
+        base-url: http://mockserver:1080
+
 minibank:
   antiriciclaggio:
     base-url: http://mockserver:1080

@@ -43,6 +43,7 @@ public enum ErrorCode {
             "La registrazione non può essere completata online: rivolgersi a una filiale"),
     SALDO_INSUFFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Saldo insufficiente per completare l'operazione"),
     IMPORTO_OLTRE_MASSIMALE(HttpStatus.UNPROCESSABLE_CONTENT, "L'importo supera il massimale per singolo bonifico (%s)"),
+    VALUTA_NON_SUPPORTATA(HttpStatus.UNPROCESSABLE_CONTENT, "Cambio %s → %s non disponibile"),
     BONIFICO_STESSO_CONTO(HttpStatus.UNPROCESSABLE_CONTENT, "Ordinante e beneficiario devono essere conti diversi"),
 
     // 500 - errore nostro: il client non può farci niente

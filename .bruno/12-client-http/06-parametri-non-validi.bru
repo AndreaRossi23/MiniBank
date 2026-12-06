@@ -1,0 +1,18 @@
+meta {
+  name: Parametri non validi (400)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/cambi/conversione?da=euro&a=USD&importo=-5
+  body: none
+  auth: none
+}
+
+tests {
+  test("valuta non ISO e importo negativo: 400 con due dettagli", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.dettagli).to.have.lengthOf(2);
+  });
+}

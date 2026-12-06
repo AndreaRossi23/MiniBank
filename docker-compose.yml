@@ -36,15 +36,17 @@ services:
       timeout: 5s
       retries: 10
 
-  # Simula il servizio antiriciclaggio esterno (lezione 07). Risposte definite in mockserver/antiriciclaggio.json:
-  #   codice fiscale che inizia con SGN → SEGNALATO;  con ERR → errore 500;  tutti gli altri → CONSENTITO.
+  # Simula i servizi esterni. Risposte definite nei file mockserver/*.json:
+  #   antiriciclaggio (lezione 07): CF che inizia con SGN → SEGNALATO; ERR → errore 500; LNT → risposta lenta (10 s);
+  #                                 tutti gli altri → CONSENTITO
+  #   tassi di cambio (lezione 12): EUR→USD/GBP/CHF/JPY, USD→EUR; EUR→TRY lento (10 s); EUR→ARS errore 500
   # Dashboard con le richieste ricevute: http://localhost:1080/mockserver/dashboard
   mockserver:
     image: mockserver/mockserver:5.15.0
     ports:
       - "1080:1080"
     environment:
-      MOCKSERVER_INITIALIZATION_JSON_PATH: /config/antiriciclaggio.json
+      MOCKSERVER_INITIALIZATION_JSON_PATH: /config/*.json
     volumes:
       - ./mockserver:/config:ro
 

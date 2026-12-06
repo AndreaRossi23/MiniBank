@@ -1,0 +1,35 @@
+meta {
+  name: Antiriciclaggio lento: registrazione rifiutata con 503
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Lino",
+    "cognome": "Lenti",
+    "codiceFiscale": "{{cfLento}}",
+    "email": "{{emailLento}}",
+    "dataNascita": "1980-01-01"
+  }
+}
+
+script:pre-request {
+  // Il codice fiscale che inizia con LNT fa rispondere il servizio simulato dopo 10 s
+  const n = Date.now().toString().slice(-3);
+  bru.setVar("cfLento", "LNTLNI80A01F" + n + "X");
+  bru.setVar("emailLento", "lino.lenti." + Date.now() + "@example.com");
+}
+
+tests {
+  test("timeout del servizio antiriciclaggio: 503 e cliente non registrato", function() {
+    expect(res.status).to.equal(503);
+    expect(res.body.code).to.equal("SERVIZIO_ESTERNO_NON_DISPONIBILE");
+  });
+}
