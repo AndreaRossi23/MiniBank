@@ -1,5 +1,5 @@
 # Stage 1: build con Maven (immagine pesante, serve solo per compilare)
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /app
 COPY pom.xml .
 # Le dipendenze in un layer separato: se cambia solo il codice non si riscaricano.
