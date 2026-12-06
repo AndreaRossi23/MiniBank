@@ -22,10 +22,11 @@
 	</properties>
 
 	<dependencies>
-		<!-- Starter base: core di Spring, auto-configurazione, logging -->
+		<!-- Starter web: Spring MVC + Tomcat embedded + Jackson per il JSON.
+		     Include già spring-boot-starter, che quindi non serve più dichiarare. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter</artifactId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
 		<!-- Lombok: genera getter, costruttori e logger a compile-time.
