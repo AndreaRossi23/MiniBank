@@ -1,0 +1,17 @@
+meta {
+  name: Filtro per tipo
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti?tipo=CARTA
+  body: none
+  auth: none
+}
+
+tests {
+  test("solo prodotti di tipo CARTA", function() {
+    res.body.forEach(function(p) { expect(p.tipo).to.equal("CARTA"); });
+  });
+}
