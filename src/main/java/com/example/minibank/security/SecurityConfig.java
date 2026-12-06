@@ -3,26 +3,31 @@ package com.example.minibank.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * La sicurezza di MiniBank (lezione 14).
+ * La sicurezza di MiniBank.
  * <p>
- * <b>Autenticazione</b> ("chi sei?"): HTTP Basic con utenti e hash BCrypt dal database ({@link UtenteDetailsService}).
- * Nella lezione 15 Basic sarà sostituito da token JWT.
+ * <b>Lezione 14</b>: regole per URL e ruolo, {@code @PreAuthorize} sui dati, BCrypt, 401/403 in JSON.
  * <p>
- * <b>Autorizzazione</b> ("cosa puoi fare?") su due livelli:
- * <ol>
- *   <li>per <b>URL e ruolo</b>, qui sotto: una regola per gruppo di endpoint, la prima che corrisponde vince;</li>
- *   <li>per <b>dato</b>, con {@code @PreAuthorize} sui metodi ({@code @EnableMethodSecurity}): "il conto è tuo?".</li>
- * </ol>
- * Principio del <b>minimo privilegio</b>: ciò che non è esplicitamente permesso richiede almeno l'autenticazione.
+ * <b>Lezione 15</b>: al posto di HTTP Basic, MiniBank è un <b>resource server</b> OAuth2:
+ * <ul>
+ *   <li>il login ({@code POST /api/v1/auth/token}) verifica username e password <b>una volta</b> e restituisce un JWT;</li>
+ *   <li>ogni altra richiesta porta {@code Authorization: Bearer <token>}: il filtro verifica firma e scadenza
+ *       e ricava utente e ruoli dai claim, senza sessione e senza interrogare il database.</li>
+ * </ul>
  */
 @Configuration
 @EnableMethodSecurity
@@ -31,20 +36,20 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, RisposteErroreSicurezza risposteErrore) throws Exception {
         http
-                // API REST senza sessione: ogni richiesta porta le sue credenziali, il server non ricorda nulla
                 .sessionManagement(sessioni -> sessioni.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // CSRF protegge le applicazioni che si autenticano con un cookie di sessione.
-                // Qui non ci sono cookie (le credenziali sono in un header): CSRF non serve.
                 .csrf(AbstractHttpConfigurer::disable)
-                .httpBasic(basic -> basic.authenticationEntryPoint(risposteErrore))
+                // Lezione 15: token JWT nell'header Authorization (Bearer) invece di HTTP Basic
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(ruoliDalToken()))
+                        .authenticationEntryPoint(risposteErrore))
                 .exceptionHandling(errori -> errori
                         .authenticationEntryPoint(risposteErrore)
                         .accessDeniedHandler(risposteErrore))
                 .authorizeHttpRequests(richieste -> richieste
-                        // --- Pubblico: documentazione, informazioni, catalogo, convertitore, registrazione online
+                        // --- Pubblico
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/banca", "/api/v1/prodotti/**", "/api/v1/cambi/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/registrazione").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/registrazione", "/api/v1/auth/token").permitAll()
 
                         // --- Solo operatori della banca
                         .requestMatchers("/api/v1/clienti/**").hasRole("OPERATORE")
@@ -56,16 +61,35 @@ public class SecurityConfig {
                         // --- Clienti: la propria area
                         .requestMatchers("/api/v1/me/**").hasRole("CLIENTE")
 
-                        // --- Tutto il resto (dettaglio conto, movimenti, bonifici): autenticati,
-                        //     poi @PreAuthorize controlla che il conto sia dell'utente
+                        // --- Il resto: autenticati, poi @PreAuthorize sul singolo conto
                         .anyRequest().authenticated());
         return http.build();
     }
 
     /**
-     * BCrypt: hash lento di proposito (rende costosi gli attacchi a forza bruta) e con "sale" casuale
-     * (la stessa password produce hash diversi). Mai salvare password in chiaro o con hash veloci (MD5, SHA-1).
+     * Dal claim {@code "ruoli": ["CLIENTE"]} del token alle authority {@code ROLE_CLIENTE} di Spring Security,
+     * così {@code hasRole(...)} e {@code @PreAuthorize} funzionano esattamente come nella lezione 14.
      */
+    static JwtAuthenticationConverter ruoliDalToken() {
+        JwtGrantedAuthoritiesConverter ruoli = new JwtGrantedAuthoritiesConverter();
+        ruoli.setAuthoritiesClaimName(TokenService.CLAIM_RUOLI);
+        ruoli.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(ruoli);
+        return converter;
+    }
+
+    /**
+     * Usato solo dal login: username/password verificati con il nostro {@link UtenteDetailsService} e BCrypt.
+     */
+    @Bean
+    public AuthenticationManager authenticationManager(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
+    }
+
+    /** BCrypt: lento di proposito e con "sale" casuale (lezione 14). */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

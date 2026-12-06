@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -52,6 +53,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> gestisciAccessoNegato(AccessDeniedException ex, HttpServletRequest request) {
         log.warn("Accesso negato su {} {}", request.getMethod(), request.getRequestURI());
         return risposta(ErrorCode.ACCESSO_NEGATO, ErrorCode.ACCESSO_NEGATO.formatta(), request, List.of());
+    }
+
+    /** Login fallito (lezione 15): l'AuthenticationManager è chiamato dal controller, quindi l'errore arriva qui. */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciAutenticazioneFallita(AuthenticationException ex, HttpServletRequest request) {
+        log.warn("Login fallito su {}", request.getRequestURI()); // mai lo username tentato: potrebbe essere una password digitata male
+        return risposta(ErrorCode.NON_AUTENTICATO, ErrorCode.NON_AUTENTICATO.formatta(), request, List.of());
     }
 
     /** Regola del dominio (lezione 00) violata durante un addebito: il bonifico viene annullato (rollback). */

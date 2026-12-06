@@ -4,6 +4,7 @@ import com.example.minibank.domain.Iban;
 import com.example.minibank.repository.ContoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,9 +47,18 @@ public class Autorizzazioni {
         }
     }
 
-    /** L'id dell'anagrafica del cliente autenticato, o null se non è un cliente. */
+    /**
+     * L'id dell'anagrafica del cliente autenticato, o null se non è un cliente.
+     * Lezione 15: con i JWT il principal è il token stesso e il dato è nel claim {@code cliente_id}.
+     */
     public static Long clienteId(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof UtenteAutenticato utente) {
+        if (authentication == null) {
+            return null;
+        }
+        if (authentication.getPrincipal() instanceof Jwt jwt && jwt.hasClaim(TokenService.CLAIM_CLIENTE_ID)) {
+            return ((Number) jwt.getClaim(TokenService.CLAIM_CLIENTE_ID)).longValue();
+        }
+        if (authentication.getPrincipal() instanceof UtenteAutenticato utente) {
             return utente.clienteId();
         }
         return null;
