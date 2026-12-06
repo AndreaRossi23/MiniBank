@@ -1,0 +1,21 @@
+meta {
+  name: Cliente non trovato (404)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 404 con il formato errore uniforme", function() {
+    expect(res.status).to.equal(404);
+    expect(res.body.code).to.equal("CLIENTE_NON_TROVATO");
+    expect(res.body.message).to.equal("Cliente con id 999999 non trovato");
+    expect(res.body.path).to.equal("/api/v1/clienti/999999");
+    expect(res.body.timestamp).to.be.a("string");
+  });
+}
