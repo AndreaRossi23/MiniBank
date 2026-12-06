@@ -5,7 +5,8 @@ import com.example.minibank.controller.model.ContoResponse;
 import com.example.minibank.controller.model.ProfiloResponse;
 import com.example.minibank.controller.model.RegistrazioneRequest;
 import com.example.minibank.exception.ApiErrorResponse;
-import com.example.minibank.security.UtenteAutenticato;
+import com.example.minibank.domain.Ruolo;
+import com.example.minibank.security.Autorizzazioni;
 import com.example.minibank.service.ClienteService;
 import com.example.minibank.service.ContoService;
 import com.example.minibank.service.RegistrazioneService;
@@ -22,7 +23,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,8 +34,8 @@ import java.util.List;
 /**
  * L'area personale dell'home banking (lezione 14).
  * <p>
- * {@code @AuthenticationPrincipal}: Spring passa al metodo l'utente autenticato. Gli endpoint {@code /me}
- * non hanno id nell'URL: il cliente è sempre quello del login, quindi non può chiedere dati di altri.
+ * Gli endpoint {@code /me} non hanno id nell'URL: il cliente è sempre quello autenticato,
+ * quindi non può chiedere dati di altri.
  */
 @Tag(name = "Area cliente", description = "Registrazione online e dati dell'utente collegato")
 @RestController
@@ -59,16 +60,21 @@ public class AreaClienteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(clienteMapper.toResponse(cliente));
     }
 
+    /**
+     * Lezione 15: {@link Authentication} è il token verificato. {@code getName()} è il claim {@code sub},
+     * il cliente arriva dal claim {@code cliente_id} (vedi {@link Autorizzazioni#clienteId}).
+     */
     @Operation(summary = "Profilo del cliente collegato")
     @GetMapping("/api/v1/me")
-    public ProfiloResponse profilo(@AuthenticationPrincipal UtenteAutenticato utente) {
-        ClienteResponse cliente = clienteMapper.toResponse(clienteService.trova(utente.clienteId()));
-        return new ProfiloResponse(utente.username(), utente.ruolo(), cliente);
+    public ProfiloResponse profilo(Authentication authentication) {
+        ClienteResponse cliente = clienteMapper.toResponse(clienteService.trova(Autorizzazioni.clienteId(authentication)));
+        return new ProfiloResponse(authentication.getName(), Ruolo.CLIENTE, cliente);
     }
 
     @Operation(summary = "Conti del cliente collegato")
     @GetMapping("/api/v1/me/conti")
-    public List<ContoResponse> mieiConti(@AuthenticationPrincipal UtenteAutenticato utente) {
-        return contoService.contiDelCliente(utente.clienteId()).stream().map(contoMapper::toResponse).toList();
+    public List<ContoResponse> mieiConti(Authentication authentication) {
+        return contoService.contiDelCliente(Autorizzazioni.clienteId(authentication)).stream()
+                .map(contoMapper::toResponse).toList();
     }
 }

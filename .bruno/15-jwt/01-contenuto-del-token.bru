@@ -1,0 +1,38 @@
+meta {
+  name: Il token: cosa contiene
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/token
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{process.env.MINIBANK_CLIENTE_DEMO_USERNAME}}",
+    "password": "{{process.env.MINIBANK_CLIENTE_DEMO_PASSWORD}}"
+  }
+}
+
+tests {
+  // Il payload di un JWT NON è cifrato: si legge decodificando il Base64. Per questo niente dati sensibili nei claim.
+  const payload = JSON.parse(Buffer.from(res.body.access_token.split(".")[1], "base64url").toString());
+
+  test("claim standard: emittente, utente, scadenza a 15 minuti", function() {
+    expect(payload.iss).to.equal("minibank");
+    expect(payload.sub).to.equal("lucia");
+    expect(payload.exp - payload.iat).to.equal(900);
+  });
+
+  test("claim di MiniBank: ruoli e cliente", function() {
+    expect(payload.ruoli).to.deep.equal(["CLIENTE"]);
+    expect(payload.cliente_id).to.be.a("number");
+  });
+
+  test("risposta non memorizzabile in cache", function() {
+    expect(res.headers["cache-control"]).to.contain("no-store");
+  });
+}

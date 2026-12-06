@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -41,6 +42,9 @@ class ProdottoControllerTest {
 
     @MockitoBean
     private UtenteDetailsService utenteDetailsService; // richiesto da SecurityConfig, non usato
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder; // lezione 15: richiesto dal resource server, non usato con @WithMockUser
 
     @MockitoBean
     private ProdottoService prodottoService;

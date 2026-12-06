@@ -20,5 +20,6 @@ spring:
         base-url: http://mockserver:1080
 
 minibank:
+  # jwt.secret: dalla variabile MINIBANK_JWT_SECRET del compose (relaxed binding → minibank.jwt.secret)
   antiriciclaggio:
     base-url: http://mockserver:1080

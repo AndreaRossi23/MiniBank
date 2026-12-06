@@ -1,18 +1,17 @@
 meta {
   name: I miei conti
   type: http
-  seq: 8
+  seq: 10
 }
 
 get {
   url: {{baseUrl}}/api/v1/me/conti
   body: none
-  auth: basic
+  auth: bearer
 }
 
-auth:basic {
-  username: {{process.env.MINIBANK_CLIENTE_DEMO_USERNAME}}
-  password: {{process.env.MINIBANK_CLIENTE_DEMO_PASSWORD}}
+auth:bearer {
+  token: {{tokenLucia}}
 }
 
 tests {

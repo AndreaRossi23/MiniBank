@@ -1,10 +1,9 @@
 auth {
-  mode: basic
+  mode: bearer
 }
 
-auth:basic {
-  username: {{process.env.MINIBANK_OPERATORE_USERNAME}}
-  password: {{process.env.MINIBANK_OPERATORE_PASSWORD}}
+auth:bearer {
+  token: {{accessToken}}
 }
 
 docs {
@@ -23,4 +22,7 @@ docs {
   si copiano in .bruno/.env (escluso da Git) partendo da .bruno/.env.example.
   Le richieste usano "auth: inherit" (credenziali dell'operatore della collection),
   tranne quelle che provano apposta un altro utente o l'accesso anonimo.
+
+  Dalla lezione 15 l'autenticazione è un token JWT: la cartella 00-autenticazione (eseguita per prima)
+  fa il login dell'operatore e salva il token nella variabile accessToken, usata da tutta la collection.
 }
