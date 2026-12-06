@@ -8,6 +8,7 @@ import com.example.minibank.repository.model.ClienteEntity;
 import com.example.minibank.repository.model.UtenteEntity;
 import com.example.minibank.service.ContoService;
 import com.example.minibank.support.TestDiIntegrazione;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.LocalDate;
 
@@ -32,9 +34,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * La sicurezza <b>vera</b> (lezione 14): utenti salvati su PostgreSQL con password BCrypt,
- * autenticazione HTTP Basic, regole per ruolo e per proprietà del conto.
+ * regole per ruolo e per proprietà del conto.
  * <p>
- * Qui niente {@code @WithMockUser}: ogni richiesta porta le sue credenziali con {@code httpBasic(...)}.
+ * Lezione 15: niente più HTTP Basic. Ogni test fa il login ({@code POST /api/v1/auth/token}) e usa il token
+ * ricevuto nell'header {@code Authorization: Bearer ...}, esattamente come farà l'app di home banking.
  */
 @TestDiIntegrazione
 class SicurezzaIntegrationTest {
@@ -88,6 +91,23 @@ class SicurezzaIntegrationTest {
         contoDiPaolo = contoService.apriConto(paolo.getId(), Importo.di("500")).iban();
     }
 
+    /** Login e header "Authorization: Bearer <token>" per le richieste successive. */
+    private RequestPostProcessor bearer(String username) throws Exception {
+        return bearer(username, PASSWORD);
+    }
+
+    private RequestPostProcessor bearer(String username, String password) throws Exception {
+        String risposta = mockMvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"username\": \"%s\", \"password\": \"%s\" }".formatted(username, password)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = JsonPath.read(risposta, "$.access_token");
+        return richiesta -> {
+            richiesta.addHeader("Authorization", "Bearer " + token);
+            return richiesta;
+        };
+    }
+
     private ClienteEntity cliente(String nome, String codiceFiscale) {
         ClienteEntity cliente = new ClienteEntity();
         cliente.setNome(nome);
@@ -107,8 +127,16 @@ class SicurezzaIntegrationTest {
     }
 
     @Test
-    void passwordSbagliataRisponde401() throws Exception {
-        mockMvc.perform(get("/api/v1/clienti").with(httpBasic("operatore", "sbagliata")))
+    void loginConPasswordSbagliataRisponde401() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"username\": \"operatore\", \"password\": \"sbagliata\" }"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("NON_AUTENTICATO"));
+    }
+
+    @Test
+    void httpBasicNonEPiuAccettato() throws Exception {
+        mockMvc.perform(get("/api/v1/clienti").with(httpBasic("operatore", PASSWORD)))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -119,28 +147,28 @@ class SicurezzaIntegrationTest {
 
     @Test
     void unClienteNonVedeLAnagraficaDiTutti() throws Exception {
-        mockMvc.perform(get("/api/v1/clienti").with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/clienti").with(bearer("lucia")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESSO_NEGATO"));
     }
 
     @Test
     void lOperatoreVedeLAnagrafica() throws Exception {
-        mockMvc.perform(get("/api/v1/clienti").with(httpBasic("operatore", PASSWORD)))
+        mockMvc.perform(get("/api/v1/clienti").with(bearer("operatore")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test
     void unClienteVedeSoloIPropriConti() throws Exception {
-        mockMvc.perform(get("/api/v1/conti/" + contoDiLucia.valore()).with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/conti/" + contoDiLucia.valore()).with(bearer("lucia")))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/v1/conti/" + contoDiPaolo.valore()).with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/conti/" + contoDiPaolo.valore()).with(bearer("lucia")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/v1/conti/" + contoDiPaolo.valore() + "/movimenti").with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/conti/" + contoDiPaolo.valore() + "/movimenti").with(bearer("lucia")))
                 .andExpect(status().isForbidden());
         // Un conto che non esiste: 403 e non 404, per non rivelare quali IBAN esistono
-        mockMvc.perform(get("/api/v1/conti/IT60X0542811101000000123456").with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/conti/IT60X0542811101000000123456").with(bearer("lucia")))
                 .andExpect(status().isForbidden());
     }
 
@@ -153,25 +181,25 @@ class SicurezzaIntegrationTest {
                 { "ibanOrdinante": "%s", "ibanBeneficiario": "%s", "importo": 10, "causale": "Cena" }"""
                 .formatted(contoDiLucia.valore(), contoDiPaolo.valore());
 
-        mockMvc.perform(post("/api/v1/bonifici").with(httpBasic("lucia", PASSWORD))
+        mockMvc.perform(post("/api/v1/bonifici").with(bearer("lucia"))
                         .contentType(MediaType.APPLICATION_JSON).content(daPaoloALucia))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(post("/api/v1/bonifici").with(httpBasic("lucia", PASSWORD))
+        mockMvc.perform(post("/api/v1/bonifici").with(bearer("lucia"))
                         .contentType(MediaType.APPLICATION_JSON).content(daLuciaAPaolo))
                 .andExpect(status().isCreated());
     }
 
     @Test
     void areaClienteMostraIDatiDelClienteCollegato() throws Exception {
-        mockMvc.perform(get("/api/v1/me").with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/me").with(bearer("lucia")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("lucia"))
                 .andExpect(jsonPath("$.cliente.codiceFiscale").value("FRRLCU85M41F205Z"));
-        mockMvc.perform(get("/api/v1/me/conti").with(httpBasic("lucia", PASSWORD)))
+        mockMvc.perform(get("/api/v1/me/conti").with(bearer("lucia")))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].iban").value(contoDiLucia.valore()));
         // L'operatore non ha un'area cliente
-        mockMvc.perform(get("/api/v1/me").with(httpBasic("operatore", PASSWORD)))
+        mockMvc.perform(get("/api/v1/me").with(bearer("operatore")))
                 .andExpect(status().isForbidden());
     }
 
@@ -187,7 +215,7 @@ class SicurezzaIntegrationTest {
         mockMvc.perform(post("/api/v1/registrazione").contentType(MediaType.APPLICATION_JSON).content(registrazione))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(get("/api/v1/me").with(httpBasic("sara.romano", "Sicura#2026x")))
+        mockMvc.perform(get("/api/v1/me").with(bearer("sara.romano", "Sicura#2026x")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cliente.nome").value("Sara"));
 
