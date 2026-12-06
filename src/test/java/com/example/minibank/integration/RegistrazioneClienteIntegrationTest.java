@@ -1,5 +1,6 @@
 package com.example.minibank.integration;
 
+import com.example.minibank.support.TestDiIntegrazione;
 import com.example.minibank.repository.ClienteRepository;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,13 +10,9 @@ import org.mockserver.matchers.Times;
 import org.mockserver.model.JsonBody;
 import org.mockserver.verify.VerificationTimes;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.concurrent.TimeUnit;
@@ -28,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * <b>Test di integrazione</b>: tutta l'applicazione Spring (controller → service → repository su H2)
+ * <b>Test di integrazione</b>: tutta l'applicazione Spring (controller → service → repository su PostgreSQL)
  * più un servizio esterno simulato da <b>MockServer</b>.
  * <p>
  * MockServer è un vero server HTTP avviato dal test su una porta libera: il nostro
@@ -37,10 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>
  * {@code @DynamicPropertySource} imposta l'indirizzo del servizio prima che Spring parta.
  */
-@SpringBootTest
-@ActiveProfiles("test")
-@AutoConfigureMockMvc
-@Sql("/pulizia-database.sql") // lezione 10: tabelle vuote prima di ogni test, nel rispetto delle foreign key
+@TestDiIntegrazione
 class RegistrazioneClienteIntegrationTest {
 
     private static final ClientAndServer servizioAntiriciclaggio = ClientAndServer.startClientAndServer(0);

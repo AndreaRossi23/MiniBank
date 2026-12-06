@@ -1,10 +1,7 @@
 # Profilo TEST: attivato dai test con @ActiveProfiles("test").
-# H2 in memoria: veloce e senza Docker. Il database nasce e muore con i test.
+# Lezione 13: niente più H2. PostgreSQL e MongoDB sono container veri (support/ContainerCondivisi):
+# indirizzi e credenziali li fornisce @ServiceConnection, quindi qui non servono property di connessione.
 spring:
-  datasource:
-    url: jdbc:h2:mem:minibank;MODE=PostgreSQL
-    username: sa
-    password:
   # Lezione 10: anche nei test lo schema lo crea Flyway con le stesse migrazioni della produzione,
   # e Hibernate le valida. Un errore in un file SQL fa fallire i test, non il rilascio.
   jpa:
