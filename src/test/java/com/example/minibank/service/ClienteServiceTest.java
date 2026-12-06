@@ -12,6 +12,7 @@ import com.example.minibank.repository.model.ClienteEntity;
 import com.example.minibank.repository.model.ContoEntity;
 import com.example.minibank.service.dto.ClienteDto;
 import com.example.minibank.service.mapper.ClienteMapper;
+import com.example.minibank.support.ProprietaDiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -24,8 +25,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -61,16 +60,8 @@ class ClienteServiceTest {
 
     private ClienteService clienteService;
 
-    /** La configurazione è un record: nei test la costruiamo direttamente, senza file YAML. */
-    private static final MiniBankProperties PROPERTIES = new MiniBankProperties(
-            new MiniBankProperties.Banca("MiniBank", "99999", "01600"),
-            new MiniBankProperties.Clienti(18),
-            new MiniBankProperties.Bonifici(new BigDecimal("50000.00")),
-            new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")),
-                new MiniBankProperties.Resilienza(2, 10),
-                new MiniBankProperties.Jwt("non-usata-in-questo-test", "minibank", java.time.Duration.ofMinutes(15)),
-                new MiniBankProperties.Sso("http://sso.test", URI.create("http://sso.test/certs"), "minibank-api"),
-                new MiniBankProperties.Cors(java.util.List.of()));
+    /** La configurazione è un record: negli unit test la si costruisce direttamente, senza file YAML. */
+    private static final MiniBankProperties PROPERTIES = ProprietaDiTest.predefinite();
 
     @BeforeEach
     void setUp() {

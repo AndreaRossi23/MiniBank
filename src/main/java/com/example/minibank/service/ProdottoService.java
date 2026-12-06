@@ -8,7 +8,10 @@ import com.example.minibank.repository.model.ProdottoDocument;
 import com.example.minibank.service.dto.ProdottoDto;
 import com.example.minibank.service.mapper.ProdottoMapper;
 import lombok.RequiredArgsConstructor;
+import com.example.minibank.config.CacheConfig;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -29,7 +32,11 @@ public class ProdottoService {
     private final ProdottoRepository prodottoRepository;
     private final ProdottoMapper prodottoMapper;
 
-    /** Prodotti attivi, tutti o di un tipo. */
+    /**
+     * Prodotti attivi, tutti o di un tipo. Lezione 18: in cache, una voce per tipo (più una per "tutti").
+     * Va bene mettere in cache dei record: sono immutabili, nessuno può modificare la copia condivisa.
+     */
+    @Cacheable(cacheNames = CacheConfig.CATALOGO, key = "#tipo == null ? 'TUTTI' : #tipo.name()")
     public List<ProdottoDto> catalogo(TipoProdotto tipo) {
         List<ProdottoDocument> prodotti = tipo == null
                 ? prodottoRepository.findByAttivoTrueOrderByTipoAscNomeAsc()
@@ -50,6 +57,8 @@ public class ProdottoService {
         return prodottoMapper.toDto(trovaDocumento(codice));
     }
 
+    /** Il catalogo è cambiato: la cache va svuotata, altrimenti i clienti vedrebbero dati vecchi. */
+    @CacheEvict(cacheNames = CacheConfig.CATALOGO, allEntries = true)
     public ProdottoDto crea(ProdottoDto prodotto) {
         if (prodottoRepository.existsByCodice(prodotto.codice())) {
             throw new MiniBankException(ErrorCode.PRODOTTO_GIA_ESISTENTE, prodotto.codice());
@@ -63,6 +72,7 @@ public class ProdottoService {
      * I prodotti non si cancellano: ci sono clienti che li hanno sottoscritti.
      * Si <b>disattivano</b> (soft delete): spariscono dal catalogo ma restano consultabili.
      */
+    @CacheEvict(cacheNames = CacheConfig.CATALOGO, allEntries = true)
     public void disattiva(String codice) {
         ProdottoDocument prodotto = trovaDocumento(codice);
         prodotto.setAttivo(false);

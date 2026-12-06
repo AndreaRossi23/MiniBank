@@ -76,6 +76,16 @@ minibank:
   jwt:
     issuer: minibank
     durata: 15m
+  # Lezione 18 - cache, job pianificati, elaborazioni asincrone
+  cache:
+    tassi: 10m          # i tassi di cambio si aggiornano poche volte al giorno
+    catalogo: 1h        # in più si svuota a ogni modifica del catalogo
+  canone:
+    importo: 2.00
+    cron: "0 0 6 1 * *" # alle 06:00 del primo giorno di ogni mese
+    zona: Europe/Rome
+  estratti:
+    ritardo-simulato: 0s
   # Frontend che possono chiamare le API dal browser (lezione 17). Di default nessuno.
   cors:
     origini-consentite: []

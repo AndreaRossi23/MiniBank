@@ -6,6 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 /**
  * I movimenti si leggono sempre <b>a pagine</b>: un conto può averne migliaia.
  * <p>
@@ -16,4 +19,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface MovimentoRepository extends JpaRepository<MovimentoEntity, Long> {
 
     Page<MovimentoEntity> findByContoIban(Iban iban, Pageable pageable);
+
+    /** Lezione 18: idempotenza del canone (esiste già un movimento con questo riferimento?). */
+    boolean existsByContoIdAndRiferimento(Long contoId, String riferimento);
+
+    /** Lezione 18: i movimenti di un mese, per l'estratto conto. */
+    List<MovimentoEntity> findByContoIdAndDataOraBetweenOrderByDataOraAsc(Long contoId, LocalDateTime da, LocalDateTime a);
 }

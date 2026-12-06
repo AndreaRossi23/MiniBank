@@ -69,6 +69,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/conti/*/versamenti").hasRole("OPERATORE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/prodotti/**").hasRole("OPERATORE")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/prodotti/**").hasRole("OPERATORE")
+                        .requestMatchers("/api/v1/operazioni/**").hasRole("OPERATORE")
 
                         // --- Clienti: la propria area
                         .requestMatchers("/api/v1/me/**").hasRole("CLIENTE")

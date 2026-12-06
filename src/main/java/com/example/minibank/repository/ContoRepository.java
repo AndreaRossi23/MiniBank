@@ -30,6 +30,10 @@ public interface ContoRepository extends JpaRepository<ContoEntity, Long> {
 
     Optional<ContoEntity> findByIban(Iban iban);
 
+    /** Lezione 18: solo gli id (non le entity intere) per il job del canone mensile. */
+    @Query("SELECT c.id FROM ContoEntity c ORDER BY c.id")
+    List<Long> idDiTuttiIConti();
+
     boolean existsByIban(Iban iban);
 
     /** Query derivata attraverso la relazione: WHERE cliente_id = ? */

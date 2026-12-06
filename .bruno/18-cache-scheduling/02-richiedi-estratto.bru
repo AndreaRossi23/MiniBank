@@ -1,0 +1,32 @@
+meta {
+  name: Richiedi l'estratto del mese (202)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/conti/IT56X9999901600900000000001/estratti?mese={{meseCorrente}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenLucia}}
+}
+
+script:pre-request {
+  const oggi = new Date();
+  bru.setVar("meseCorrente", oggi.getFullYear() + "-" + String(oggi.getMonth() + 1).padStart(2, "0"));
+}
+
+script:post-response {
+  bru.setVar("idEstratto", res.body.id);
+}
+
+tests {
+  test("risponde subito 202 Accepted, con Location e stato IN_CORSO", function() {
+    expect(res.status).to.equal(202);
+    expect(res.headers["location"]).to.contain("/api/v1/estratti/" + res.body.id);
+    expect(res.body.stato).to.equal("IN_CORSO");
+  });
+}
