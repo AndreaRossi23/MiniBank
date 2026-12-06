@@ -9,11 +9,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.support.processor.validation.SchemaValidationException;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.xml.sax.SAXParseException;
+
+import java.util.stream.Collectors;
 
 /**
  * Secondo canale d'ingresso dei flussi di accrediti (lezione 22): l'operatore carica l'XML via REST.
@@ -37,7 +41,17 @@ public class AccreditiInArrivoController {
             return camel.requestBody(AccreditiInArrivoRoute.FLUSSO, xml, RiepilogoFlusso.class);
         } catch (CamelExecutionException e) {
             // Il flusso intero è stato rifiutato (XML malformato o non conforme all'XSD)
-            throw new MiniBankException(ErrorCode.FLUSSO_NON_VALIDO, NestedExceptionUtils.getMostSpecificCause(e).getMessage());
+            throw new MiniBankException(ErrorCode.FLUSSO_NON_VALIDO, descrivi(e));
         }
+    }
+
+    /** Solo gli errori XSD, leggibili, senza dettagli interni (nomi di classi, stato dell'exchange). */
+    private static String descrivi(CamelExecutionException e) {
+        if (e.getCause() instanceof SchemaValidationException validazione) {
+            return validazione.getErrors().stream()
+                    .map(SAXParseException::getMessage)
+                    .collect(Collectors.joining("; "));
+        }
+        return NestedExceptionUtils.getMostSpecificCause(e).getMessage();
     }
 }
