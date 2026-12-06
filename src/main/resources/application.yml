@@ -76,6 +76,9 @@ minibank:
   jwt:
     issuer: minibank
     durata: 15m
+  # Frontend che possono chiamare le API dal browser (lezione 17). Di default nessuno.
+  cors:
+    origini-consentite: []
   # SSO dei dipendenti (lezione 16): il token deve essere emesso PER MiniBank
   sso:
     audience: minibank-api

@@ -8,6 +8,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -43,6 +44,9 @@ public class SecurityConfig {
                                                    AuthenticationManagerResolver<HttpServletRequest> risolutoreEmittenti)
             throws Exception {
         http
+                // Lezione 17: CORS gestito da Spring Security (usa il bean CorsConfigurationSource di CorsConfig).
+                // Deve stare qui: il preflight OPTIONS arriva senza token e non deve essere respinto con 401.
+                .cors(Customizer.withDefaults())
                 .sessionManagement(sessioni -> sessioni.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable)
                 // Lezione 15: token JWT nell'header Authorization (Bearer) invece di HTTP Basic.

@@ -1,0 +1,23 @@
+meta {
+  name: Preflight da un sito sconosciuto (403)
+  type: http
+  seq: 2
+}
+
+options {
+  url: {{baseUrl}}/api/v1/me/conti
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: https://sito-malevolo.example
+  Access-Control-Request-Method: GET
+}
+
+tests {
+  test("origine non autorizzata: 403 e nessun header CORS", function() {
+    expect(res.status).to.equal(403);
+    expect(res.headers["access-control-allow-origin"]).to.be.undefined;
+  });
+}
