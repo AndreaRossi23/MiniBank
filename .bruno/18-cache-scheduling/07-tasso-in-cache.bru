@@ -1,0 +1,23 @@
+meta {
+  name: Seconda conversione: dalla cache
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/cambi/conversione?da=EUR&a=CHF&importo=10
+  body: none
+  auth: none
+}
+
+docs {
+  Le conversioni successive alla prima non chiamano il servizio esterno per 10 minuti.
+  Si verifica su http://localhost:1080/mockserver/dashboard: una sola richiesta GET /api/v1/tassi/EUR/CHF.
+}
+
+tests {
+  test("risponde con il tasso", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.tasso).to.equal(0.9412);
+  });
+}

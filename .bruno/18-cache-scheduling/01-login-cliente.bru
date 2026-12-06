@@ -1,0 +1,28 @@
+meta {
+  name: Login del cliente demo
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/token
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{process.env.MINIBANK_CLIENTE_DEMO_USERNAME}}",
+    "password": "{{process.env.MINIBANK_CLIENTE_DEMO_PASSWORD}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("tokenLucia", res.body.access_token);
+}
+
+tests {
+  test("login riuscito", function() {
+    expect(res.status).to.equal(200);
+  });
+}
