@@ -1,0 +1,28 @@
+meta {
+  name: Servizio antiriciclaggio in errore (503)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Erica",
+    "cognome": "Rossi",
+    "codiceFiscale": "ERRRCE85A41F205X",
+    "email": "erica.rossi@example.com",
+    "dataNascita": "1985-01-01"
+  }
+}
+
+tests {
+  test("un errore del servizio esterno diventa 503 SERVIZIO_ESTERNO_NON_DISPONIBILE", function() {
+    expect(res.status).to.equal(503);
+    expect(res.body.code).to.equal("SERVIZIO_ESTERNO_NON_DISPONIBILE");
+  });
+}

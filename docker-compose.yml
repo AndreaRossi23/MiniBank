@@ -1,5 +1,5 @@
 # Verifica di fine lezione (tutto in container):  docker compose up -d --build
-# Sviluppo quotidiano (solo il database):          docker compose up -d postgres-db
+# Sviluppo quotidiano (solo le dipendenze):        docker compose up -d postgres-db mockserver
 # Spegnimento (con -v cancella anche i dati):      docker compose down
 services:
   postgres-db:
@@ -17,18 +17,33 @@ services:
       interval: 5s
       retries: 10
 
+  # Simula il servizio antiriciclaggio esterno (lezione 07). Risposte definite in mockserver/antiriciclaggio.json:
+  #   codice fiscale che inizia con SGN → SEGNALATO;  con ERR → errore 500;  tutti gli altri → CONSENTITO.
+  # Dashboard con le richieste ricevute: http://localhost:1080/mockserver/dashboard
+  mockserver:
+    image: mockserver/mockserver:5.15.0
+    ports:
+      - "1080:1080"
+    environment:
+      MOCKSERVER_INITIALIZATION_JSON_PATH: /config/antiriciclaggio.json
+    volumes:
+      - ./mockserver:/config:ro
+
   app:
     build: .
     ports:
       - "8080:8080"
     environment:
-      # Dentro la rete di Compose il database si raggiunge con il nome del servizio
+      # Dentro la rete di Compose i servizi si raggiungono con il nome del servizio
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/minibank
       SPRING_DATASOURCE_USERNAME: minibank
       SPRING_DATASOURCE_PASSWORD: minibank
+      ANTIRICICLAGGIO_BASE_URL: http://mockserver:1080
     depends_on:
       postgres-db:
         condition: service_healthy
+      mockserver:
+        condition: service_started
 
 volumes:
   pgdata:
