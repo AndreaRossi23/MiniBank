@@ -1,0 +1,22 @@
+meta {
+  name: Correlation id generato e presente negli errori
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("senza header il server genera un correlation id (UUID)", function() {
+    expect(res.headers["x-correlation-id"]).to.match(/^[0-9a-f-]{36}$/);
+  });
+
+  test("lo stesso id è nel corpo dell'errore, da comunicare all'assistenza", function() {
+    expect(res.status).to.equal(404);
+    expect(res.body.correlationId).to.equal(res.headers["x-correlation-id"]);
+  });
+}
