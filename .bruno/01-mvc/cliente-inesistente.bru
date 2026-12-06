@@ -1,0 +1,17 @@
+meta {
+  name: Cliente inesistente (404)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 404 Not Found", function() {
+    expect(res.status).to.equal(404);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Elenco clienti
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("restituisce una lista non vuota", function() {
+    expect(res.body).to.be.an("array").that.is.not.empty;
+  });
+}
