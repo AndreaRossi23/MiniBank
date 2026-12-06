@@ -1,0 +1,22 @@
+meta {
+  name: Conto di un altro cliente (403)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/IT56X9999901600900000000001
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{nuovoUsername}}
+  password: {{nuovaPassword}}
+}
+
+tests {
+  test("il conto di Lucia Ferrari non è visibile al nuovo cliente", function() {
+    expect(res.status).to.equal(403);
+  });
+}

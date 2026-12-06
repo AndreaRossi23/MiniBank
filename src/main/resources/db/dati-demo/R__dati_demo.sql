@@ -30,3 +30,21 @@ SELECT c.id, 'ACCREDITO', c.saldo, 'Deposito iniziale (dati demo)', 'demo-' || c
 FROM conti c
 WHERE c.iban LIKE 'IT__X99999016009000%'
   AND NOT EXISTS (SELECT 1 FROM movimenti m WHERE m.conto_id = c.id);
+
+-- Lezione 14 - Utenti demo (password in chiaro SOLO nella documentazione delle lezioni, qui solo l'hash BCrypt):
+--   operatore / Operatore#2026   (ruolo OPERATORE)
+--   lucia     / Lucia#2026       (cliente Lucia Ferrari)
+--   paolo     / Paolo#2026       (cliente Paolo Esposito)
+--   sara      / Sara#2026        (cliente Sara Romano)
+INSERT INTO utenti (username, password_hash, ruolo, cliente_id, attivo, data_creazione)
+VALUES ('operatore', '$2a$10$J/nPPwdsmVl56x9Yn4M5lOXUAOfXg4qoTQc1BLLQ3amGwaRzAwwWS', 'OPERATORE', NULL, TRUE, '2026-01-01 08:00:00')
+ON CONFLICT (username) DO NOTHING;
+
+INSERT INTO utenti (username, password_hash, ruolo, cliente_id, attivo, data_creazione)
+SELECT u.username, u.hash, 'CLIENTE', c.id, TRUE, c.data_registrazione
+FROM (VALUES ('lucia', '$2a$10$pau255WF1Pn1MRlb/vG5EuPYIJGNlXWMNlP7aaqiSzkKMLcM74eBa', 'FRRLCU85M41F205Z'),
+             ('paolo', '$2a$10$RXkYX9Gu5UCUa2zsSLuOruMt9/5zPwx.xgePiSkZBdSvkCQ8O1Gxu', 'SPSPLA78C12F839K'),
+             ('sara',  '$2a$10$ePamgN8CEPXHw6poUmRo4.qQrEY323WwJyjlXudU8RogrLt20Ychm', 'RMNSRA92T50L219W'))
+         AS u (username, hash, codice_fiscale)
+JOIN clienti c ON c.codice_fiscale = u.codice_fiscale
+ON CONFLICT (username) DO NOTHING;
