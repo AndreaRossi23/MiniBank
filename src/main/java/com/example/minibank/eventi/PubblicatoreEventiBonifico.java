@@ -1,5 +1,6 @@
 package com.example.minibank.eventi;
 
+import com.example.minibank.eventi.avro.BonificoEseguito;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -25,11 +26,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @RequiredArgsConstructor
 public class PubblicatoreEventiBonifico {
 
-    private final KafkaTemplate<String, BonificoEseguitoEvento> kafkaTemplate;
+    private final KafkaTemplate<String, BonificoEseguito> kafkaTemplate;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void pubblica(BonificoEseguitoEvento evento) {
-        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.ibanOrdinante(), evento)
+        // Lezione 21: su Kafka va il CONTRATTO Avro, non il record interno
+        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.ibanOrdinante(), ContrattoEventi.versoAvro(evento))
                 .whenComplete((risultato, errore) -> {
                     if (errore != null) {
                         log.error("Evento {} NON pubblicato su Kafka", evento.idEvento(), errore);

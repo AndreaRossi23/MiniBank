@@ -2,7 +2,7 @@ package com.example.minibank.integration;
 
 import com.example.minibank.domain.Iban;
 import com.example.minibank.domain.Importo;
-import com.example.minibank.eventi.BonificoEseguitoEvento;
+import com.example.minibank.eventi.avro.BonificoEseguito;
 import com.example.minibank.eventi.KafkaConfig;
 import com.example.minibank.repository.ClienteRepository;
 import com.example.minibank.repository.model.ClienteEntity;
@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +64,7 @@ class AntifrodeKafkaIntegrationTest {
     private ClienteRepository clienteRepository;
 
     @Autowired
-    private KafkaTemplate<String, BonificoEseguitoEvento> kafkaTemplate;
+    private KafkaTemplate<String, BonificoEseguito> kafkaTemplate;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -112,11 +113,11 @@ class AntifrodeKafkaIntegrationTest {
     @Test
     void loStessoEventoConsegnatoDueVolteVieneAnalizzatoUnaVolta() {
         // Simuliamo la consegna "almeno una volta": lo stesso evento (stesso id) arriva due volte
-        BonificoEseguitoEvento evento = evento(ordinante, "20000.00");
-        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.ibanOrdinante(), evento);
-        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.ibanOrdinante(), evento);
+        BonificoEseguito evento = evento(ordinante, "20000.00");
+        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.getIbanOrdinante(), evento);
+        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.getIbanOrdinante(), evento);
         // Un terzo evento con la stessa chiave (stessa partizione, quindi letto DOPO i due precedenti)
-        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.ibanOrdinante(), evento(ordinante, "1.00"));
+        kafkaTemplate.send(KafkaConfig.TOPIC_BONIFICI, evento.getIbanOrdinante(), evento(ordinante, "1.00"));
 
         await().atMost(ATTESA_MASSIMA).until(() -> analizzati(ordinante) == 2);
         assertThat(motiviSegnalati(ordinante)).containsExactly("IMPORTO_ELEVATO");
@@ -124,7 +125,8 @@ class AntifrodeKafkaIntegrationTest {
 
     @Test
     void unMessaggioIlleggibileFinisceNelDeadLetterTopicEIlConsumerVaAvanti() {
-        String veleno = "questo non è JSON " + UUID.randomUUID();
+        // Lezione 21: non è Avro (manca il "magic byte" iniziale con l'id dello schema)
+        String veleno = "questo non è Avro " + UUID.randomUUID();
         try (KafkaProducer<String, String> produttore = new KafkaProducer<>(Map.of(
                 ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, ContainerCondivisi.kafkaBootstrapServers()),
                 new StringSerializer(), new StringSerializer())) {
@@ -190,9 +192,15 @@ class AntifrodeKafkaIntegrationTest {
         return valori;
     }
 
-    private static BonificoEseguitoEvento evento(Iban iban, String importo) {
-        return new BonificoEseguitoEvento(UUID.randomUUID().toString(), UUID.randomUUID().toString(),
-                iban.valore(), "IT60X0542811101000000123456", new BigDecimal(importo), Instant.now());
+    private static BonificoEseguito evento(Iban iban, String importo) {
+        return BonificoEseguito.newBuilder()
+                .setIdEvento(UUID.randomUUID().toString())
+                .setRiferimento(UUID.randomUUID().toString())
+                .setIbanOrdinante(iban.valore())
+                .setIbanBeneficiario("IT60X0542811101000000123456")
+                .setImporto(new BigDecimal(importo))
+                .setDataOra(Instant.now().truncatedTo(ChronoUnit.MILLIS))
+                .build();
     }
 
     private ClienteEntity cliente(String nome) {

@@ -44,27 +44,27 @@ spring:
       max-request-size: 5MB
 
   # Apache Kafka (lezione 20). L'indirizzo del broker (bootstrap-servers) è nei profili.
+  # Lezione 21: i messaggi sono in formato Avro; lo schema sta nello Schema Registry (indirizzo nei profili:
+  # spring.kafka.properties.schema.registry.url). Nel messaggio viaggia solo l'id dello schema (5 byte).
   kafka:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
       # acks=all: il messaggio è confermato solo quando è stato scritto (su tutte le repliche)
       acks: all
       properties:
-        # Niente nome della classe Java negli header: il contratto è il JSON, non le nostre classi
-        "[spring.json.add.type.headers]": false
         # Se il broker non risponde, send() non resta bloccato 60 s (il default) nel thread della richiesta HTTP
         "[max.block.ms]": 3000
     consumer:
       # Un gruppo nuovo parte dal primo messaggio disponibile (non solo da quelli che arriveranno)
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      # ErrorHandlingDeserializer: se il JSON è illeggibile non va in loop, passa l'errore al gestore (→ DLT)
+      # ErrorHandlingDeserializer: se il messaggio è illeggibile non va in loop, passa l'errore al gestore (→ DLT)
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
-        "[spring.deserializer.value.delegate.class]": org.springframework.kafka.support.serializer.JacksonJsonDeserializer
-        "[spring.json.value.default.type]": com.example.minibank.eventi.BonificoEseguitoEvento
-        "[spring.json.use.type.headers]": false
+        "[spring.deserializer.value.delegate.class]": io.confluent.kafka.serializers.KafkaAvroDeserializer
+        # Classi generate (BonificoEseguito) invece di GenericRecord (una mappa nome → valore)
+        "[specific.avro.reader]": true
 
   # Migrazioni (lezione 10): file db/migration/V<versione>__<descrizione>.sql, eseguiti in ordine all'avvio.
   # Flyway registra quelli applicati nella tabella flyway_schema_history.

@@ -1,0 +1,27 @@
+{
+  "type": "record",
+  "name": "BonificoEseguito",
+  "namespace": "com.example.minibank.eventi.avro",
+  "doc": "Lezione 21 - Il contratto dell'evento 'bonifico eseguito' sul topic minibank.bonifici. Versione 2: aggiunta la valuta.",
+  "fields": [
+    { "name": "idEvento", "type": "string", "doc": "Univoco: serve a chi consuma per riconoscere i duplicati" },
+    { "name": "riferimento", "type": "string" },
+    { "name": "ibanOrdinante", "type": "string" },
+    { "name": "ibanBeneficiario", "type": "string" },
+    {
+      "name": "importo",
+      "type": { "type": "bytes", "logicalType": "decimal", "precision": 15, "scale": 2 },
+      "doc": "Decimale esatto (mai double per il denaro), 2 cifre dopo la virgola"
+    },
+    {
+      "name": "dataOra",
+      "type": { "type": "long", "logicalType": "timestamp-millis" }
+    },
+    {
+      "name": "valuta",
+      "type": "string",
+      "default": "EUR",
+      "doc": "Aggiunto nella versione 2. Il DEFAULT rende la modifica compatibile: chi legge un evento v1 trova EUR"
+    }
+  ]
+}
