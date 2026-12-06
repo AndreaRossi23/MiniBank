@@ -1,0 +1,21 @@
+meta {
+  name: Log in DEBUG a caldo
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{managementUrl}}/actuator/loggers/com.example.minibank.integrazione
+  body: json
+  auth: inherit
+}
+
+body:json {
+  { "configuredLevel": "DEBUG" }
+}
+
+tests {
+  test("204: livello cambiato senza riavviare", function() {
+    expect(res.status).to.equal(204);
+  });
+}

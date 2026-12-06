@@ -25,6 +25,12 @@ spring:
       cambi:
         base-url: http://mockserver:1080
 
+# Lezione 23: l'Actuator su una porta separata. Prometheus la raggiunge nella rete di Compose;
+# in produzione questa porta non si espone mai su Internet
+management:
+  server:
+    port: 9091
+
 minibank:
   # Lezione 18: un estratto "lento", per vedere davvero lo stato IN_CORSO
   estratti:

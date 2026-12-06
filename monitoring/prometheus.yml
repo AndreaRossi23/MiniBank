@@ -1,0 +1,11 @@
+# Lezione 23 - Prometheus "tira" (scrape) le metriche dalle applicazioni a intervalli regolari.
+# L'applicazione non spedisce niente: espone /actuator/prometheus e Prometheus passa a leggerlo.
+global:
+  scrape_interval: 5s        # in produzione di solito 15-30 s; qui breve per vedere subito i grafici
+
+scrape_configs:
+  - job_name: minibank
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # Porta di management dell'app nella rete di Compose (management.server.port del profilo docker)
+      - targets: ["app:9091"]

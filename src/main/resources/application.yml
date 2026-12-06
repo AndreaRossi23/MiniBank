@@ -151,6 +151,43 @@ camel:
   main:
     name: minibank
 
+# Actuator (lezione 23): http://localhost:8080/actuator (nel compose sulla porta di management 9091)
+management:
+  endpoints:
+    web:
+      exposure:
+        # Di default solo health. Mai "*" in produzione: env e heapdump espongono dati sensibili
+        include: health, info, metrics, prometheus, loggers
+  endpoint:
+    health:
+      # Il dettaglio di ogni componente (database, Kafka, cartelle...) solo agli operatori autenticati
+      show-details: when-authorized
+      roles: OPERATORE
+      # /actuator/health/liveness ("il processo è vivo?") e /actuator/health/readiness ("può ricevere traffico?")
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState, db, mongo, cartellaAccrediti
+  info:
+    env:
+      enabled: true     # le property info.* qui sotto
+    java:
+      enabled: true
+  metrics:
+    # Un'etichetta su ogni metrica: con più applicazioni nello stesso Prometheus si distinguono
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      # Istogramma dei tempi delle richieste HTTP: permette i percentili (p95, p99) in Grafana
+      percentiles-histogram:
+        http.server.requests: true
+
+info:
+  app:
+    nome: MiniBank
+    descrizione: Home banking didattico del Percorso Java & Spring Boot
+
 springdoc:
   default-produces-media-type: application/json
   swagger-ui:
