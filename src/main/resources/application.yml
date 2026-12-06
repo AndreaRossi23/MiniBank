@@ -29,6 +29,20 @@ spring:
       hibernate:
         format_sql: true
 
+  # Spring Batch (lezione 19): i job si avviano su richiesta, non all'avvio dell'applicazione;
+  # le tabelle dei metadati le crea Flyway (V6)
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+
+  # File caricati (lezione 19): un file di bonifici massivi non supera qualche MB
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
   # Migrazioni (lezione 10): file db/migration/V<versione>__<descrizione>.sql, eseguiti in ordine all'avvio.
   # Flyway registra quelli applicati nella tabella flyway_schema_history.
   flyway:
@@ -86,6 +100,9 @@ minibank:
     zona: Europe/Rome
   estratti:
     ritardo-simulato: 0s
+  # Dove salvare i file di bonifici massivi caricati (lezione 19)
+  batch:
+    cartella-file: ${java.io.tmpdir}/minibank-bonifici-massivi
   # Frontend che possono chiamare le API dal browser (lezione 17). Di default nessuno.
   cors:
     origini-consentite: []
