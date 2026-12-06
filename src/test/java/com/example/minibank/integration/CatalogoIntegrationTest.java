@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Il catalogo prodotti dall'API HTTP fino a MongoDB vero (lezione 13): nella lezione 11 era testato solo con i mock.
  */
 @TestDiIntegrazione
+@WithMockUser(roles = "OPERATORE") // lezione 14: le API usate richiedono un operatore
 class CatalogoIntegrationTest {
 
     @Autowired
