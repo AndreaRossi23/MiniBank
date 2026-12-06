@@ -53,7 +53,9 @@ public record MiniBankProperties(
 
         @Valid @NotNull Canone canone,
 
-        @Valid @NotNull Estratti estratti
+        @Valid @NotNull Estratti estratti,
+
+        @Valid @NotNull Antifrode antifrode
 ) {
 
     /** Dati identificativi della banca, usati per generare gli IBAN dei conti. */
@@ -140,6 +142,20 @@ public record MiniBankProperties(
 
     /** Generazione asincrona degli estratti conto (lezione 18). Il ritardo simula un'elaborazione lunga. */
     public record Estratti(@NotNull Duration ritardoSimulato) {
+    }
+
+    /**
+     * Regole dell'antifrode (lezione 20).
+     *
+     * @param sogliaImporto                 un singolo bonifico da questo importo in su viene segnalato
+     * @param massimoBonificiNellaFinestra  quanti bonifici dallo stesso conto sono "normali" nella finestra
+     * @param finestra                      l'intervallo di tempo considerato, es. 1m
+     */
+    public record Antifrode(
+            @NotNull @DecimalMin("0.01") BigDecimal sogliaImporto,
+            @Min(1) int massimoBonificiNellaFinestra,
+            @NotNull Duration finestra
+    ) {
     }
 
     /** Servizio esterno di verifica antiriciclaggio (lezione 07). */

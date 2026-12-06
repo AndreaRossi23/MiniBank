@@ -9,6 +9,7 @@
 #   MINIBANK_JWT_SECRET   (es. generata con: openssl rand -base64 48)
 #   MINIBANK_ANTIRICICLAGGIO_BASEURL
 #   SPRING_HTTP_SERVICECLIENT_CAMBI_BASEURL
+#   SPRING_KAFKA_BOOTSTRAPSERVERS   (es. kafka-1:9092,kafka-2:9092)
 spring:
   jpa:
     hibernate:

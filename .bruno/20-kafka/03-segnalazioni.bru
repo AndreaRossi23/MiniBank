@@ -1,0 +1,25 @@
+meta {
+  name: Segnalazioni antifrode
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/operazioni/segnalazioni
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // L'analisi è asincrona: si lascia al consumer il tempo di leggere l'evento
+  await new Promise(function(fatto) { setTimeout(fatto, 3000); });
+}
+
+tests {
+  test("il bonifico appena eseguito è segnalato per IMPORTO_ELEVATO", function() {
+    expect(res.status).to.equal(200);
+    var segnalazione = res.body.find(function(s) { return s.riferimento === bru.getVar("riferimentoSospetto"); });
+    expect(segnalazione).to.not.equal(undefined);
+    expect(segnalazione.motivo).to.equal("IMPORTO_ELEVATO");
+  });
+}
