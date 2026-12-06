@@ -31,9 +31,16 @@ public enum ErrorCode {
 
     // 422 - richiesta ben fatta, ma una regola di business la rifiuta
     CLIENTE_MINORENNE(HttpStatus.UNPROCESSABLE_CONTENT, "MiniBank accetta solo clienti maggiorenni"),
+    // Di proposito il messaggio non dice "segnalato antiriciclaggio": è un'informazione riservata
+    CLIENTE_NON_AMMISSIBILE(HttpStatus.UNPROCESSABLE_CONTENT,
+            "La registrazione non può essere completata online: rivolgersi a una filiale"),
 
     // 500 - errore nostro: il client non può farci niente
-    ERRORE_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Errore interno, riprova più tardi");
+    ERRORE_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Errore interno, riprova più tardi"),
+
+    // 503 - un servizio da cui dipendiamo non risponde: il client può riprovare più tardi
+    SERVIZIO_ESTERNO_NON_DISPONIBILE(HttpStatus.SERVICE_UNAVAILABLE,
+            "Il servizio %s non è al momento disponibile, riprova più tardi");
 
     private final HttpStatus status;
     private final String messaggio;

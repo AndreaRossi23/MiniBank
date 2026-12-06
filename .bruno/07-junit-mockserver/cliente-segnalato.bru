@@ -1,0 +1,32 @@
+meta {
+  name: Cliente segnalato dall'antiriciclaggio (422)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Sergio",
+    "cognome": "Gnocchi",
+    "codiceFiscale": "SGNSRG80A01F205X",
+    "email": "sergio.gnocchi@example.com",
+    "dataNascita": "1980-01-01"
+  }
+}
+
+tests {
+  test("risponde 422 CLIENTE_NON_AMMISSIBILE", function() {
+    expect(res.status).to.equal(422);
+    expect(res.body.code).to.equal("CLIENTE_NON_AMMISSIBILE");
+  });
+
+  test("il messaggio non rivela il motivo (informazione riservata)", function() {
+    expect(res.body.message).to.not.contain("riciclaggio");
+  });
+}
