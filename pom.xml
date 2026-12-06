@@ -25,7 +25,7 @@
 		<!-- springdoc 3.x è la linea compatibile con Spring Boot 4 -->
 		<springdoc.version>3.2.0</springdoc.version>
 		<mockserver.version>5.15.0</mockserver.version>
-		<jacoco.version>0.8.15</jacoco.version>
+		<jacoco.version>0.8.16</jacoco.version>
 		<!-- Avro e Schema Registry (lezione 21): stessa versione della piattaforma Confluent del compose -->
 		<avro.version>1.12.1</avro.version>
 		<confluent.version>8.1.1</confluent.version>
