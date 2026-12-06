@@ -20,6 +20,11 @@ spring:
         base-url: http://mockserver:1080
 
 minibank:
+  sso:
+    # L'issuer è l'indirizzo pubblico di Keycloak (KC_HOSTNAME nel compose), lo stesso visto dal browser
+    issuer: http://localhost:8180/realms/minibank
+    # Le chiavi invece si scaricano dalla rete interna di Compose
+    jwk-set-uri: http://keycloak:8080/realms/minibank/protocol/openid-connect/certs
   # jwt.secret: dalla variabile MINIBANK_JWT_SECRET del compose (relaxed binding → minibank.jwt.secret)
   antiriciclaggio:
     base-url: http://mockserver:1080
