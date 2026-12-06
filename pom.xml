@@ -85,14 +85,6 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- Database in memoria usato SOLO dai test, così mvn verify non richiede Docker.
-		     Test di integrazione su PostgreSQL vero: lezione 13 (Testcontainers). -->
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<scope>test</scope>
-		</dependency>
-
 		<!-- MapStruct: le annotazioni (@Mapper, @Mapping). L'implementazione la genera il processor a compile-time -->
 		<dependency>
 			<groupId>org.mapstruct</groupId>
@@ -126,6 +118,36 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- @DataMongoTest: test del solo livello MongoDB -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-mongodb-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- Testcontainers (lezione 13): PostgreSQL e MongoDB veri, in container Docker, durante i test.
+		     Da qui in poi "mvn verify" richiede Docker in esecuzione. Le versioni le gestisce Spring Boot. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-mongodb</artifactId>
 			<scope>test</scope>
 		</dependency>
 
