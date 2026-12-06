@@ -1,0 +1,39 @@
+meta {
+  name: Registra il titolare dei conti
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Giulia",
+    "cognome": "Conti",
+    "codiceFiscale": "{{codiceFiscale}}",
+    "email": "{{email}}",
+    "dataNascita": "1988-03-21"
+  }
+}
+
+script:pre-request {
+  const lettere = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const L = () => lettere[Math.floor(Math.random() * lettere.length)];
+  const N = () => Math.floor(Math.random() * 10);
+  bru.setVar("codiceFiscale", ["C", "N", "T", L(), L(), L(), N(), N(), L(), N(), N(), L(), N(), N(), N(), L()].join(""));
+  bru.setVar("email", "giulia.conti." + Date.now() + "@example.com");
+}
+
+script:post-response {
+  bru.setVar("titolareId", res.body.id);
+}
+
+tests {
+  test("risponde 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}

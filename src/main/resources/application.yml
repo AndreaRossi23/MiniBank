@@ -28,15 +28,23 @@ spring:
       hibernate:
         format_sql: true
 
+  # Paginazione delle API (lezione 09): mai pagine enormi, anche se il client le chiede
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
 # Configurazione di MiniBank: mappata sul record config/MiniBankProperties (validata all'avvio)
 minibank:
-  demo-avvio: false
   banca:
     nome: MiniBank
     abi: "99999"        # tra virgolette: in YAML 01600 senza virgolette sarebbe un numero (e perderebbe lo zero)
     cab: "01600"
   clienti:
     eta-minima: 18
+  bonifici:
+    # Importo massimo per singolo bonifico (lezione 09)
+    importo-massimo: 50000.00
   antiriciclaggio:
     # Nessun default qui: ogni profilo deve dire dove si trova il servizio
     base-url:

@@ -1,0 +1,18 @@
+meta {
+  name: Saldo del beneficiario
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/{{ibanBeneficiario}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("il beneficiario ha ricevuto l'importo", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.saldo).to.equal(250);
+  });
+}

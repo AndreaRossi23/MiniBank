@@ -1,0 +1,32 @@
+meta {
+  name: Apri conto con deposito iniziale
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti/{{titolareId}}/conti
+  body: json
+  auth: none
+}
+
+body:json {
+  { "depositoIniziale": 1000.00 }
+}
+
+script:post-response {
+  bru.setVar("ibanOrdinante", res.body.iban);
+}
+
+tests {
+  test("risponde 201 con Location del conto", function() {
+    expect(res.status).to.equal(201);
+    expect(res.headers["location"]).to.contain("/api/v1/conti/" + res.body.iban);
+  });
+
+  test("IBAN italiano di MiniBank (ABI 99999) e saldo pari al deposito", function() {
+    expect(res.body.iban).to.match(/^IT\d{2}X9999901600\d{12}$/);
+    expect(res.body.saldo).to.equal(1000);
+    expect(res.body.intestatario).to.equal("Giulia Conti");
+  });
+}

@@ -105,6 +105,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- @DataJpaTest: test del solo livello di persistenza -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- MockServer: un vero server HTTP, avviato dal test, che risponde come gli diciamo noi.
 		     La variante "no-dependencies" include le sue librerie rinominate: niente conflitti con quelle di Spring. -->
 		<dependency>
