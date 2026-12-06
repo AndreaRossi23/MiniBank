@@ -48,7 +48,7 @@ class BonificoServiceTest {
     @BeforeEach
     void setUp() {
         MiniBankProperties properties = ProprietaDiTest.conMassimaleBonifico(new BigDecimal("1000.00"));
-        bonificoService = new BonificoService(contoRepository, movimentoRepository, properties);
+        bonificoService = new BonificoService(contoRepository, movimentoRepository, properties, evento -> { });
 
         contoMario = new ContoEntity(IBAN_MARIO, cliente("Mario", "Rossi"));
         contoMario.accredita(Importo.di("500"), "Deposito", "rif-0");

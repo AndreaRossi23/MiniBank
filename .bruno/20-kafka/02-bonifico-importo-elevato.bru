@@ -1,0 +1,30 @@
+meta {
+  name: Bonifico di importo elevato
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bonifici
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "ibanOrdinante": "IT02X9999901600900000000003",
+    "ibanBeneficiario": "IT72X9999901600900000000004",
+    "importo": 12000.00,
+    "causale": "Acquisto auto"
+  }
+}
+
+script:post-response {
+  bru.setVar("riferimentoSospetto", res.body.riferimento);
+}
+
+tests {
+  test("il bonifico è eseguito subito: l'antifrode non lo rallenta", function() {
+    expect(res.status).to.equal(201);
+  });
+}

@@ -3,6 +3,7 @@ package com.example.minibank.service;
 import com.example.minibank.config.MiniBankProperties;
 import com.example.minibank.domain.Iban;
 import com.example.minibank.domain.Importo;
+import com.example.minibank.eventi.BonificoEseguitoEvento;
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
 import com.example.minibank.repository.ContoRepository;
@@ -12,8 +13,12 @@ import com.example.minibank.repository.model.MovimentoEntity;
 import com.example.minibank.service.dto.EsitoBonifico;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.UUID;
 
 /**
  * Il bonifico tra due conti MiniBank: il cuore della lezione 09.
@@ -35,6 +40,7 @@ public class BonificoService {
     private final ContoRepository contoRepository;
     private final MovimentoRepository movimentoRepository;
     private final MiniBankProperties properties;
+    private final ApplicationEventPublisher eventi;
 
     @Transactional
     public EsitoBonifico esegui(Iban ibanOrdinante, Iban ibanBeneficiario, Importo importo, String causale) {
@@ -62,6 +68,10 @@ public class BonificoService {
         //    (con il controllo di @Version contro le modifiche concorrenti).
         movimentoRepository.save(addebito);
         movimentoRepository.save(accredito);
+
+        // 5. Lezione 20: annuncia il fatto. L'evento parte verso Kafka solo DOPO il commit (PubblicatoreEventiBonifico)
+        eventi.publishEvent(new BonificoEseguitoEvento(UUID.randomUUID().toString(), riferimento,
+                ibanOrdinante.valore(), ibanBeneficiario.valore(), importo.valore(), Instant.now()));
 
         log.info("Bonifico eseguito rif={} da conto id={} a conto id={}", riferimento, ordinante.getId(), beneficiario.getId());
         return new EsitoBonifico(riferimento, ibanOrdinante, ibanBeneficiario, importo, causale,

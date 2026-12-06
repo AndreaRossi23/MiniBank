@@ -1,0 +1,9 @@
+meta {
+  name: 20-kafka
+  seq: 20
+}
+
+docs {
+  Bonifico di importo elevato → evento su Kafka (topic minibank.bonifici) → consumer antifrode → segnalazione.
+  Rieseguibile: il versamento iniziale garantisce il saldo. I messaggi si vedono anche in Kafka UI: http://localhost:8085
+}

@@ -31,7 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * perché carica i dati demo e non deve sporcare il database degli altri test.
  * {@code @Testcontainers} + {@code @Container} è il modo "standard" con JUnit: il container nasce e muore con la classe.
  */
-@SpringBootTest(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/dati-demo")
+// Questo test non usa Kafka: niente consumer e niente creazione dei topic (non c'è un broker da raggiungere)
+@SpringBootTest(properties = {"spring.flyway.locations=classpath:db/migration,classpath:db/dati-demo",
+        "spring.kafka.listener.auto-startup=false", "spring.kafka.admin.auto-create=false"})
 @ActiveProfiles("test")
 @Testcontainers
 class DatiDemoMigrationTest {
@@ -60,7 +62,7 @@ class DatiDemoMigrationTest {
         assertThat(flyway.info().applied())
                 .extracting(MigrationInfo::getDescription)
                 .containsExactly("crea tabella clienti", "crea tabelle conti e movimenti",
-                        "indici estratto conto", "crea tabella utenti", "crea tabella richieste estratto", "metadati spring batch", "crea tabella scarti bonifici", "dati demo");
+                        "indici estratto conto", "crea tabella utenti", "crea tabella richieste estratto", "metadati spring batch", "crea tabella scarti bonifici", "crea tabelle antifrode", "dati demo");
     }
 
     @Test
