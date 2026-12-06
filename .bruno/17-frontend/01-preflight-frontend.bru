@@ -1,0 +1,28 @@
+meta {
+  name: Preflight dal frontend autorizzato
+  type: http
+  seq: 1
+}
+
+options {
+  url: {{baseUrl}}/api/v1/me/conti
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:4200
+  Access-Control-Request-Method: GET
+  Access-Control-Request-Headers: authorization
+}
+
+tests {
+  test("il preflight è accettato anche senza token", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("il server autorizza l'origine del frontend", function() {
+    expect(res.headers["access-control-allow-origin"]).to.equal("http://localhost:4200");
+    expect(res.headers["access-control-allow-headers"].toLowerCase()).to.contain("authorization");
+  });
+}
