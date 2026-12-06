@@ -7,8 +7,7 @@
 spring:
   jpa:
     hibernate:
-      # In produzione Hibernate non tocca mai lo schema: lo verifica soltanto.
-      # Lo schema lo creeranno le migrazioni Flyway (lezione 10).
+      # In produzione Hibernate non tocca mai lo schema: lo verifica soltanto (lo crea Flyway)
       ddl-auto: validate
 
 minibank:
