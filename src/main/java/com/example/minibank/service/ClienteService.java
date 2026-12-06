@@ -2,6 +2,7 @@ package com.example.minibank.service;
 
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
+import com.example.minibank.logging.DatiSensibili;
 import com.example.minibank.repository.ClienteRepository;
 import com.example.minibank.repository.model.ClienteEntity;
 import com.example.minibank.service.dto.ClienteDto;
@@ -18,10 +19,18 @@ import java.util.List;
 /**
  * Anagrafica dei clienti di MiniBank. Riceve e restituisce {@link ClienteDto}.
  * <p>
- * <b>Lezione 04:</b> il service non restituisce più {@code Optional} o {@code boolean} per dire
- * "non trovato": lancia una {@link MiniBankException} con il codice d'errore giusto.
  * Qui vivono le <b>regole di business</b> (validazione semantica): unicità di codice fiscale
  * ed email, cliente maggiorenne. La validazione sintattica sta nella request.
+ * <p>
+ * <b>Lezione 06 - quale livello di log?</b>
+ * <ul>
+ *   <li>{@code DEBUG}: dettagli utili solo durante lo sviluppo o un'analisi (ingresso nei metodi, parametri).
+ *       In produzione è spento: costa poco lasciarlo nel codice.</li>
+ *   <li>{@code INFO}: fatti di business che vogliamo sempre vedere (cliente registrato, eliminato).</li>
+ *   <li>{@code WARN}: qualcosa è andato storto ma è previsto e gestito (richiesta rifiutata) → lo logga l'handler.</li>
+ *   <li>{@code ERROR}: un errore che richiede l'intervento di qualcuno → lo logga l'handler, con lo stack trace.</li>
+ * </ul>
+ * Mai dati personali in chiaro: si usano gli id o i valori mascherati con {@link DatiSensibili}.
  */
 @Slf4j
 @Service
@@ -35,6 +44,9 @@ public class ClienteService {
 
     @Transactional
     public ClienteDto registra(ClienteDto cliente) {
+        // Placeholder {}: la stringa si compone solo se il livello DEBUG è attivo (niente concatenazioni con +)
+        log.debug("Registrazione cliente cf={} email={}",
+                DatiSensibili.codiceFiscale(cliente.codiceFiscale()), DatiSensibili.email(cliente.email()));
         verificaMaggiorenne(cliente.dataNascita());
         if (clienteRepository.existsByCodiceFiscale(cliente.codiceFiscale())) {
             throw new MiniBankException(ErrorCode.CODICE_FISCALE_GIA_REGISTRATO, cliente.codiceFiscale());
@@ -43,19 +55,22 @@ public class ClienteService {
             throw new MiniBankException(ErrorCode.EMAIL_GIA_REGISTRATA, cliente.email());
         }
         ClienteEntity salvato = clienteRepository.save(clienteMapper.toEntity(cliente));
-        log.info("Registrato cliente con id {}", salvato.getId());
+        log.info("Registrato cliente id={}", salvato.getId());
         return clienteMapper.toDto(salvato);
     }
 
     @Transactional(readOnly = true)
     public List<ClienteDto> elenco() {
-        return clienteRepository.findAll().stream()
+        List<ClienteDto> clienti = clienteRepository.findAll().stream()
                 .map(clienteMapper::toDto)
                 .toList();
+        log.debug("Elenco clienti: {} risultati", clienti.size());
+        return clienti;
     }
 
     @Transactional(readOnly = true)
     public ClienteDto trova(Long id) {
+        log.debug("Ricerca cliente id={}", id);
         return clienteMapper.toDto(trovaEntity(id));
     }
 
@@ -65,11 +80,13 @@ public class ClienteService {
         List<ClienteEntity> trovati = citta != null
                 ? clienteRepository.findByCittaIgnoreCase(citta)
                 : clienteRepository.findByCognomeContainingIgnoreCaseOrderByCognomeAscNomeAsc(cognome == null ? "" : cognome);
+        log.debug("Ricerca clienti cognome={} citta={}: {} risultati", cognome, citta, trovati.size());
         return trovati.stream().map(clienteMapper::toDto).toList();
     }
 
     @Transactional
     public ClienteDto aggiorna(Long id, ClienteDto cliente) {
+        log.debug("Aggiornamento cliente id={}", id);
         ClienteEntity entity = trovaEntity(id);
         verificaMaggiorenne(cliente.dataNascita());
         if (clienteRepository.existsByCodiceFiscaleAndIdNot(cliente.codiceFiscale(), id)) {
@@ -79,13 +96,14 @@ public class ClienteService {
             throw new MiniBankException(ErrorCode.EMAIL_GIA_REGISTRATA, cliente.email());
         }
         clienteMapper.aggiorna(entity, cliente);
+        log.info("Aggiornato cliente id={}", id);
         return clienteMapper.toDto(entity);
     }
 
     @Transactional
     public void elimina(Long id) {
         clienteRepository.delete(trovaEntity(id));
-        log.info("Eliminato cliente con id {}", id);
+        log.info("Eliminato cliente id={}", id);
     }
 
     /** Un solo punto in cui "non trovato" diventa un errore: tutti i metodi lo riusano. */
