@@ -66,6 +66,20 @@ open http://localhost:8080/swagger-ui.html       # documentazione e prova delle 
 docker compose down
 ```
 
+### Da IntelliJ IDEA
+
+Le configurazioni di avvio sono nel repository (cartella `.run/`) e compaiono da sole nel menu **Run**:
+
+| Configurazione | Cosa fa |
+|---|---|
+| `1 - DIPENDENZE (docker compose)` | avvia in Docker PostgreSQL, MongoDB, MockServer, Kafka, Schema Registry e Keycloak |
+| `2 - RUN DEV` | MiniBank dall'IDE con il profilo `dev` (debug, hot swap); avvia prima le dipendenze |
+| `3 - TUTTO IN DOCKER` | tutto il sistema in container, con il build delle immagini |
+| `4 - TEST (mvn verify)` | tutti i test con il controllo di copertura, come la pipeline |
+
+Servono i plugin Spring Boot e Docker di IntelliJ (inclusi nella versione Ultimate). Se l'IDE segnala il modulo mancante,
+in `2 - RUN DEV` scegli il modulo `minibank`.
+
 | Servizio | Indirizzo | Dalla lezione |
 |---|---|---|
 | API MiniBank / Swagger UI | http://localhost:8080/swagger-ui.html | 05 |
