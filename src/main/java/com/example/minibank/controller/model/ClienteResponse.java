@@ -15,6 +15,7 @@ public record ClienteResponse(
         String codiceFiscale,
         String email,
         LocalDate dataNascita,
+        String citta,
         LocalDate clienteDal
 ) {
 }

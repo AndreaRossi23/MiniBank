@@ -1,0 +1,26 @@
+meta {
+  name: Cerca per città (dato su PostgreSQL)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/search?citta=torino
+  body: none
+  auth: none
+}
+
+params:query {
+  citta: torino
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("trova il cliente appena aggiornato", function() {
+    const ids = res.body.map(function(c) { return c.id; });
+    expect(ids).to.include(bru.getVar("clienteId"));
+  });
+}
