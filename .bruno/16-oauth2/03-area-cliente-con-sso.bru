@@ -1,0 +1,21 @@
+meta {
+  name: Dall'SSO non si entra nell'area clienti (403)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSso}}
+}
+
+tests {
+  test("un dipendente non ha l'area cliente", function() {
+    expect(res.status).to.equal(403);
+  });
+}
