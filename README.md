@@ -33,7 +33,12 @@ ed è stato unito su `main` con lo stesso flusso richiesto ai corsisti (branch �
 | `16-oauth2` | OAuth2 / SSO | I dipendenti entrano con **Keycloak**, i clienti con il token di MiniBank |
 | `17-frontend` | Frontend e CORS | **App Angular** di home banking su http://localhost:4200 |
 | `18-cache-scheduling` | Cache, scheduling, async | Cache dei tassi, **canone mensile** pianificato, **estratto conto** asincrono |
-| … | | le lezioni successive arrivano man mano |
+| `19-spring-batch` | Spring Batch | **Bonifici massivi** da file CSV: chunk, scarti con il motivo, mai lo stesso file due volte |
+| `20-kafka` | Apache Kafka | Ogni bonifico pubblica un **evento**; il consumer **antifrode** segnala importi elevati e raffiche |
+| `21-kafka-avro` | Avro e Schema Registry | L'evento diventa un **contratto** versionato con regole di compatibilità |
+| `22-camel` | Apache Camel | **Accrediti in arrivo** da altre banche: flussi XML da cartella o REST, validazione XSD, scarti |
+| `23-actuator` | Actuator e monitoraggio | Salute, metriche di business, **Prometheus e Grafana**, log regolabili a caldo |
+| `24-cicd` | CI/CD | **Pipeline** GitHub Actions: test, copertura, test delle API con Bruno, immagini Docker |
 
 Ogni branch ha la sua nota in [`docs/lezioni/`](docs/lezioni): cosa aggiunge, come provarlo, concetti chiave ed esercizio.
 
@@ -47,16 +52,28 @@ git diff 01-mvc 02-jpa-docker       # cosa ha aggiunto esattamente quella lezion
 ```
 
 Requisiti: JDK 25, Docker (dalla lezione 02; dalla 13 anche per `mvn verify`), [Bruno](https://www.usebruno.com/) per la collection in `.bruno/`.
+Dalla lezione 21 le librerie Confluent arrivano dal repository `packages.confluent.io` (dichiarato nel `pom.xml`).
 
 ## Avvio rapido (dalla lezione 08)
 
 Dalla lezione 10 il database ha dati demo pronti da provare (clienti Lucia Ferrari, Paolo Esposito, Sara Romano e i loro conti).
 
 ```bash
-docker compose up -d --build                     # PostgreSQL, MongoDB, Keycloak, servizi simulati, MiniBank e app web
+docker compose up -d --build --wait              # tutto il sistema; --wait aspetta che l'app sia PRONTA (lezione 24)
 open http://localhost:4200                       # app di home banking (lucia / Lucia#2026)
 open http://localhost:8080/swagger-ui.html       # documentazione e prova delle API
-cp .bruno/.env.example .bruno/.env              # credenziali demo per la collection (dalla lezione 14)
-cd .bruno && bru run --env docker                # tutta la collection, lezione per lezione
+./scripts/test-api.sh                            # tutta la collection Bruno, lezione per lezione (serve Node.js)
 docker compose down
 ```
+
+| Servizio | Indirizzo | Dalla lezione |
+|---|---|---|
+| API MiniBank / Swagger UI | http://localhost:8080/swagger-ui.html | 05 |
+| App di home banking | http://localhost:4200 | 17 |
+| Keycloak (admin / admin) | http://localhost:8180 | 16 |
+| MockServer (servizi esterni simulati) | http://localhost:1080/mockserver/dashboard | 07 |
+| Kafka UI | http://localhost:8085 | 20 |
+| Schema Registry | http://localhost:8081/subjects | 21 |
+| Cartella dei flussi di accrediti | `scambio/accrediti/` | 22 |
+| Actuator | http://localhost:9091/actuator | 23 |
+| Prometheus / Grafana | http://localhost:9090 · http://localhost:3000 | 23 |

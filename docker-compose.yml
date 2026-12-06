@@ -187,7 +187,8 @@ services:
     ports:
       - "4200:80"
     depends_on:
-      - app
+      app:
+        condition: service_healthy   # lezione 24: healthcheck definito nel Dockerfile dell'app
 
 volumes:
   pgdata:

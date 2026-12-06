@@ -1,0 +1,31 @@
+# Lezione 24 - Dependabot apre ogni settimana delle pull request per aggiornare le dipendenze.
+# La pipeline CI le verifica come qualunque altra modifica: si fa il merge solo se è tutto verde.
+# Le librerie vecchie sono la prima fonte di vulnerabilità: aggiornarle spesso e poco alla volta costa meno.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      spring:                     # le librerie Spring in una sola pull request
+        patterns: ["org.springframework*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns: ["@angular/*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
