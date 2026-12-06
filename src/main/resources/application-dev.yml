@@ -1,6 +1,9 @@
 # Profilo DEV: applicazione avviata dall'IDE, dipendenze in docker compose
 #   docker compose up -d postgres-db mockserver
 spring:
+  # Oltre allo schema, i dati di prova (db/dati-demo/R__dati_demo.sql): solo in questo profilo
+  flyway:
+    locations: classpath:db/migration, classpath:db/dati-demo
   datasource:
     url: jdbc:postgresql://localhost:5433/minibank
     username: minibank

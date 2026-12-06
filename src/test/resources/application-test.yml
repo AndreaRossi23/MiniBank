@@ -5,9 +5,11 @@ spring:
     url: jdbc:h2:mem:minibank;MODE=PostgreSQL
     username: sa
     password:
+  # Lezione 10: anche nei test lo schema lo crea Flyway con le stesse migrazioni della produzione,
+  # e Hibernate le valida. Un errore in un file SQL fa fallire i test, non il rilascio.
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
 
 minibank:
   antiriciclaggio:

@@ -61,6 +61,17 @@
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 
+		<!-- Flyway: migrazioni dello schema versionate (lezione 10). Dalla versione 10 di Flyway
+		     il supporto a ogni database è un modulo separato: per PostgreSQL flyway-database-postgresql -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+
 		<!-- Driver JDBC di PostgreSQL: serve solo a runtime, non in compilazione -->
 		<dependency>
 			<groupId>org.postgresql</groupId>

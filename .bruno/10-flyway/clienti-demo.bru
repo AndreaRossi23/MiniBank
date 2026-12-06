@@ -1,0 +1,23 @@
+meta {
+  name: Clienti creati dalla migrazione dei dati demo
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/search?cognome=esposito
+  body: none
+  auth: none
+}
+
+params:query {
+  cognome: esposito
+}
+
+tests {
+  test("il cliente demo Paolo Esposito esiste ed è unico (la migrazione repeatable non duplica)", function() {
+    expect(res.status).to.equal(200);
+    const demo = res.body.filter(function(c) { return c.codiceFiscale === "SPSPLA78C12F839K"; });
+    expect(demo).to.have.lengthOf(1);
+  });
+}
