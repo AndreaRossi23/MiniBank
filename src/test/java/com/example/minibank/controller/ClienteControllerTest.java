@@ -5,12 +5,16 @@ import com.example.minibank.exception.MiniBankException;
 import com.example.minibank.service.ClienteService;
 import com.example.minibank.service.dto.ClienteDto;
 import com.example.minibank.service.mapper.ClienteMapperImpl;
+import com.example.minibank.security.RisposteErroreSicurezza;
+import com.example.minibank.security.SecurityConfig;
+import com.example.minibank.security.UtenteDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -35,7 +39,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(ClienteController.class)
 @ActiveProfiles("test")
-@Import(ClienteMapperImpl.class) // il mapper generato da MapStruct, vero
+@Import({ClienteMapperImpl.class, SecurityConfig.class, RisposteErroreSicurezza.class})
+@WithMockUser(roles = "OPERATORE") // lezione 14: utente finto con ruolo operatore per tutti i test
 class ClienteControllerTest {
 
     private static final String BODY_VALIDO = """
@@ -46,6 +51,9 @@ class ClienteControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private UtenteDetailsService utenteDetailsService; // richiesto da SecurityConfig, non usato
 
     @MockitoBean
     private ClienteService clienteService;

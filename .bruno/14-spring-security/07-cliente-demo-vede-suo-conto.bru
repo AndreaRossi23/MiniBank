@@ -1,0 +1,23 @@
+meta {
+  name: Il cliente demo vede il proprio conto
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/conti/IT56X9999901600900000000001
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{process.env.MINIBANK_CLIENTE_DEMO_USERNAME}}
+  password: {{process.env.MINIBANK_CLIENTE_DEMO_PASSWORD}}
+}
+
+tests {
+  test("Lucia vede il proprio conto", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.intestatario).to.equal("Lucia Ferrari");
+  });
+}

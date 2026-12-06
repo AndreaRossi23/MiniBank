@@ -1,0 +1,43 @@
+meta {
+  name: Registrazione online
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/registrazione
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "datiAnagrafici": {
+      "nome": "Nuovo",
+      "cognome": "Cliente",
+      "codiceFiscale": "{{cfNuovo}}",
+      "email": "{{emailNuovo}}",
+      "dataNascita": "1991-04-04"
+    },
+    "username": "{{nuovoUsername}}",
+    "password": "{{nuovaPassword}}"
+  }
+}
+
+script:pre-request {
+  const L = () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
+  const N = () => Math.floor(Math.random() * 10);
+  bru.setVar("cfNuovo", ["N", "V", "C", L(), L(), L(), N(), N(), L(), N(), N(), L(), N(), N(), N(), L()].join(""));
+  const id = Date.now().toString().slice(-8);
+  bru.setVar("emailNuovo", "nuovo." + id + "@example.com");
+  bru.setVar("nuovoUsername", "nuovo." + id);
+  // Password generata a ogni esecuzione: non è un segreto da salvare
+  bru.setVar("nuovaPassword", "Prova#" + id + "x");
+}
+
+tests {
+  test("risponde 201 con l'anagrafica creata", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.nominativo).to.equal("Nuovo Cliente");
+  });
+}
