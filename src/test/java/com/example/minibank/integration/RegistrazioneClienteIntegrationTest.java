@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockserver.integration.ClientAndServer;
+import org.mockserver.matchers.Times;
 import org.mockserver.model.JsonBody;
 import org.mockserver.verify.VerificationTimes;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockserver.model.HttpRequest.request;
@@ -121,6 +124,39 @@ class RegistrazioneClienteIntegrationTest {
                 .andExpect(jsonPath("$.code").value("SERVIZIO_ESTERNO_NON_DISPONIBILE"));
 
         assertThat(clienteRepository.count()).isZero();
+        // Lezione 12: un 500 è transitorio → 1 chiamata + 2 nuovi tentativi
+        servizioAntiriciclaggio.verify(request().withPath("/api/v1/verifiche"), VerificationTimes.exactly(3));
+    }
+
+    @Test
+    void erroreTemporaneoRecuperatoDalRetry() throws Exception {
+        // Lezione 12: il primo tentativo riceve 500, il secondo la risposta corretta
+        servizioAntiriciclaggio.when(request().withMethod("POST").withPath("/api/v1/verifiche"), Times.once())
+                .respond(response().withStatusCode(500));
+        rispondeIlServizio(200, """
+                { "esito": "CONSENTITO", "riferimento": "AML-TEST-3" }""");
+
+        mockMvc.perform(post("/api/v1/clienti").contentType(MediaType.APPLICATION_JSON)
+                        .content(clienteJson("RSSMRA90E14F205X")))
+                .andExpect(status().isCreated());
+
+        servizioAntiriciclaggio.verify(request().withPath("/api/v1/verifiche"), VerificationTimes.exactly(2));
+    }
+
+    @Test
+    void servizioLentoVaInTimeoutDopoITentativi() throws Exception {
+        servizioAntiriciclaggio.when(request().withMethod("POST").withPath("/api/v1/verifiche"))
+                .respond(response().withStatusCode(200).withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                { "esito": "CONSENTITO", "riferimento": "AML-LENTO" }""")
+                        .withDelay(TimeUnit.SECONDS, 3)); // read-timeout dei test: 500 ms
+
+        mockMvc.perform(post("/api/v1/clienti").contentType(MediaType.APPLICATION_JSON)
+                        .content(clienteJson("LNTMRA90E14F205X")))
+                .andExpect(status().isServiceUnavailable());
+
+        servizioAntiriciclaggio.verify(request().withPath("/api/v1/verifiche"), VerificationTimes.exactly(3));
+        assertThat(clienteRepository.count()).isZero();
     }
 
     @Test
@@ -129,5 +165,8 @@ class RegistrazioneClienteIntegrationTest {
         mockMvc.perform(post("/api/v1/clienti").contentType(MediaType.APPLICATION_JSON)
                         .content(clienteJson("RSSMRA90E14F205X")))
                 .andExpect(status().isServiceUnavailable());
+
+        // Lezione 12: un 4xx è definitivo, riprovare non servirebbe → una sola chiamata
+        servizioAntiriciclaggio.verify(request().withPath("/api/v1/verifiche"), VerificationTimes.exactly(1));
     }
 }
