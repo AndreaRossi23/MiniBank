@@ -1,5 +1,6 @@
 package com.example.minibank.eventi;
 
+import com.example.minibank.eventi.avro.BonificoEseguito;
 import com.example.minibank.service.AntifrodeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,10 +27,10 @@ public class AntifrodeListener {
     private final AntifrodeService antifrodeService;
 
     @KafkaListener(topics = KafkaConfig.TOPIC_BONIFICI, groupId = "minibank-antifrode")
-    public void riceviBonifico(@Payload BonificoEseguitoEvento evento,
+    public void riceviBonifico(@Payload BonificoEseguito evento,
                                @Header(KafkaHeaders.RECEIVED_PARTITION) int partizione,
                                @Header(KafkaHeaders.OFFSET) long offset) {
-        log.debug("Antifrode: evento {} da partizione {} offset {}", evento.idEvento(), partizione, offset);
-        antifrodeService.analizza(evento);
+        log.debug("Antifrode: evento {} da partizione {} offset {}", evento.getIdEvento(), partizione, offset);
+        antifrodeService.analizza(ContrattoEventi.daAvro(evento));
     }
 }

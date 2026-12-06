@@ -10,7 +10,15 @@
 #   MINIBANK_ANTIRICICLAGGIO_BASEURL
 #   SPRING_HTTP_SERVICECLIENT_CAMBI_BASEURL
 #   SPRING_KAFKA_BOOTSTRAPSERVERS   (es. kafka-1:9092,kafka-2:9092)
+#   MINIBANK_SCHEMA_REGISTRY_URL
 spring:
+  kafka:
+    properties:
+      "[schema.registry.url]": ${MINIBANK_SCHEMA_REGISTRY_URL}
+      # In produzione l'applicazione NON registra schemi nuovi: li registra la pipeline di rilascio,
+      # dopo il controllo di compatibilità. Un errore di schema blocca il rilascio, non i consumer.
+      "[auto.register.schemas]": false
+      "[use.latest.version]": true
   jpa:
     hibernate:
       # In produzione Hibernate non tocca mai lo schema: lo verifica soltanto (lo crea Flyway)

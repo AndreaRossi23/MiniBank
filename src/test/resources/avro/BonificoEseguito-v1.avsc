@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "BonificoEseguito",
+  "namespace": "com.example.minibank.eventi.avro",
+  "doc": "La versione 1 dello schema, conservata per i test di compatibilità (SchemaEvoluzioneTest).",
+  "fields": [
+    { "name": "idEvento", "type": "string" },
+    { "name": "riferimento", "type": "string" },
+    { "name": "ibanOrdinante", "type": "string" },
+    { "name": "ibanBeneficiario", "type": "string" },
+    { "name": "importo", "type": { "type": "bytes", "logicalType": "decimal", "precision": 15, "scale": 2 } },
+    { "name": "dataOra", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}
