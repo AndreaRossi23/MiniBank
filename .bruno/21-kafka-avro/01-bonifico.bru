@@ -1,0 +1,26 @@
+meta {
+  name: Bonifico (registra lo schema)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bonifici
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "ibanOrdinante": "IT02X9999901600900000000003",
+    "ibanBeneficiario": "IT72X9999901600900000000004",
+    "importo": 50.00,
+    "causale": "Prova Avro"
+  }
+}
+
+tests {
+  test("bonifico eseguito: il primo messaggio Avro registra lo schema", function() {
+    expect(res.status).to.equal(201);
+  });
+}
