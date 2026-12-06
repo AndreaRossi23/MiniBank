@@ -29,7 +29,22 @@
 		<!-- Avro e Schema Registry (lezione 21): stessa versione della piattaforma Confluent del compose -->
 		<avro.version>1.12.1</avro.version>
 		<confluent.version>8.1.1</confluent.version>
+		<!-- Apache Camel (lezione 22): la 4.23 è costruita proprio su Spring Boot 4.1 -->
+		<camel.version>4.23.0</camel.version>
 	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<!-- Le versioni di tutti i moduli Camel in un colpo solo (BOM) -->
+			<dependency>
+				<groupId>org.apache.camel.springboot</groupId>
+				<artifactId>camel-spring-boot-bom</artifactId>
+				<version>${camel.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<!-- Le librerie Confluent non sono su Maven Central ma sul repository di Confluent -->
 	<repositories>
@@ -109,6 +124,28 @@
 			<groupId>org.apache.avro</groupId>
 			<artifactId>avro</artifactId>
 			<version>${avro.version}</version>
+		</dependency>
+
+		<!-- Apache Camel (lezione 22): integrazione con file, validazione XSD, XPath -->
+		<dependency>
+			<groupId>org.apache.camel.springboot</groupId>
+			<artifactId>camel-spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.camel.springboot</groupId>
+			<artifactId>camel-file-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.camel.springboot</groupId>
+			<artifactId>camel-validator-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.camel.springboot</groupId>
+			<artifactId>camel-xpath-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.camel.springboot</groupId>
+			<artifactId>camel-bean-starter</artifactId>
 		</dependency>
 
 		<!-- Spring Data JPA, con Hibernate come implementazione di JPA -->

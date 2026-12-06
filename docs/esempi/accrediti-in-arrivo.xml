@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Lezione 22 - Flusso di esempio sui conti demo. Copialo nella cartella scambio/accrediti/ (docker compose)
+  oppure invialo con POST /api/v1/operazioni/accrediti (Content-Type: application/xml).
+  Esito atteso: 2 registrati, 2 scartati (conto inesistente, cifre di controllo IBAN errate).
+  Inviato una seconda volta: 0 registrati, 2 già registrati (idempotenza sul riferimento).
+-->
+<flussoAccrediti idFlusso="FLX-20261206-001" bancaMittente="03069">
+    <accredito>
+        <riferimento>E2E-20261206-0001</riferimento>
+        <ordinante>Studio Bianchi Srl</ordinante>
+        <ibanBeneficiario>IT56X9999901600900000000001</ibanBeneficiario>
+        <importo>150.00</importo>
+        <causale>Rimborso spese novembre</causale>
+    </accredito>
+    <accredito>
+        <riferimento>E2E-20261206-0002</riferimento>
+        <ordinante>Officine Verdi Spa</ordinante>
+        <ibanBeneficiario>IT72X9999901600900000000004</ibanBeneficiario>
+        <importo>1850.00</importo>
+        <causale>Stipendio novembre</causale>
+    </accredito>
+    <accredito>
+        <riferimento>E2E-20261206-0003</riferimento>
+        <ordinante>Mario Neri</ordinante>
+        <ibanBeneficiario>IT60X0542811101000000123456</ibanBeneficiario>
+        <importo>75.00</importo>
+        <causale>Regalo</causale>
+    </accredito>
+    <accredito>
+        <riferimento>E2E-20261206-0004</riferimento>
+        <ordinante>Mario Neri</ordinante>
+        <ibanBeneficiario>IT00X9999901600900000000001</ibanBeneficiario>
+        <importo>20.00</importo>
+    </accredito>
+</flussoAccrediti>

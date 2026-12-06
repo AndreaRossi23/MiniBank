@@ -27,6 +27,10 @@ spring:
     type: none
 
 minibank:
+  # Lezione 22: la route che legge la cartella la avvia solo il test che la usa
+  accrediti:
+    cartella: target/test-accrediti
+    lettura-automatica: false
   # ... e niente job che partono da soli durante i test
   scheduling:
     abilitato: false

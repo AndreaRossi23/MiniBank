@@ -128,6 +128,11 @@ minibank:
     soglia-importo: 10000.00
     massimo-bonifici-nella-finestra: 3
     finestra: 1m
+  # Flussi di accrediti in arrivo da altre banche (lezione 22): la cartella controllata da Camel.
+  # Percorso relativo: dall'IDE è scambio/accrediti nella cartella del progetto.
+  accrediti:
+    cartella: scambio/accrediti
+    lettura-automatica: true
   # Dove salvare i file di bonifici massivi caricati (lezione 19)
   batch:
     cartella-file: ${java.io.tmpdir}/minibank-bonifici-massivi
@@ -140,6 +145,11 @@ minibank:
   antiriciclaggio:
     # Nessun default qui: ogni profilo deve dire dove si trova il servizio
     base-url:
+
+# Apache Camel (lezione 22)
+camel:
+  main:
+    name: minibank
 
 springdoc:
   default-produces-media-type: application/json
