@@ -28,6 +28,11 @@ ed è stato unito su `main` con lo stesso flusso richiesto ai corsisti (branch �
 | `11-mongo-docker` | MongoDB | **Catalogo prodotti** (conti, carte, mutui) su MongoDB |
 | `12-client-http` | Servizi esterni | Timeout, retry e bulkhead; **convertitore di valuta** con client `@HttpExchange` |
 | `13-testcontainers` | Testcontainers | Test di integrazione su PostgreSQL e MongoDB veri in container |
+| `14-spring-security` | Spring Security | Ruoli **cliente/operatore**, ogni cliente vede solo i suoi conti, registrazione online |
+| `15-jwt` | JWT | Login con token, API stateless |
+| `16-oauth2` | OAuth2 / SSO | I dipendenti entrano con **Keycloak**, i clienti con il token di MiniBank |
+| `17-frontend` | Frontend e CORS | **App Angular** di home banking su http://localhost:4200 |
+| `18-cache-scheduling` | Cache, scheduling, async | Cache dei tassi, **canone mensile** pianificato, **estratto conto** asincrono |
 | … | | le lezioni successive arrivano man mano |
 
 Ogni branch ha la sua nota in [`docs/lezioni/`](docs/lezioni): cosa aggiunge, come provarlo, concetti chiave ed esercizio.
@@ -48,8 +53,10 @@ Requisiti: JDK 25, Docker (dalla lezione 02; dalla 13 anche per `mvn verify`), [
 Dalla lezione 10 il database ha dati demo pronti da provare (clienti Lucia Ferrari, Paolo Esposito, Sara Romano e i loro conti).
 
 ```bash
-docker compose up -d --build                     # PostgreSQL, MongoDB, servizi esterni simulati e MiniBank
+docker compose up -d --build                     # PostgreSQL, MongoDB, Keycloak, servizi simulati, MiniBank e app web
+open http://localhost:4200                       # app di home banking (lucia / Lucia#2026)
 open http://localhost:8080/swagger-ui.html       # documentazione e prova delle API
+cp .bruno/.env.example .bruno/.env              # credenziali demo per la collection (dalla lezione 14)
 cd .bruno && bru run --env docker                # tutta la collection, lezione per lezione
 docker compose down
 ```
