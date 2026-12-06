@@ -19,6 +19,10 @@ ed è stato unito su `main` con lo stesso flusso richiesto ai corsisti (branch �
 | `02-jpa-docker` | JPA e Docker | Clienti salvati su **PostgreSQL** in container |
 | `03-mapstruct` | MapStruct | Mapping automatico tra Request, DTO, Entity e Response |
 | `04-gestione-errori` | Errori e validazione | Errori uniformi (404, 409, 422) e validazione dei dati del cliente |
+| `05-openapi` | OpenAPI | Contratto `ClienteApi` documentato, Swagger UI |
+| `06-log` | Logging | Correlation id per ogni richiesta, livelli corretti, dati personali mascherati |
+| `07-junit-mockserver` | JUnit e MockServer | Verifica **antiriciclaggio** esterna; test unit, `@WebMvcTest` e integrazione; copertura ≥ 80% |
+| `08-configurazione` | Configurazione e profili | `MiniBankProperties` validate, profili dev / test / docker / prod, segreti in `.env` |
 | … | | le lezioni successive arrivano man mano |
 
 Ogni branch ha la sua nota in [`docs/lezioni/`](docs/lezioni): cosa aggiunge, come provarlo, concetti chiave ed esercizio.
@@ -33,3 +37,12 @@ git diff 01-mvc 02-jpa-docker       # cosa ha aggiunto esattamente quella lezion
 ```
 
 Requisiti: JDK 25, Docker (dalla lezione 02), [Bruno](https://www.usebruno.com/) per la collection in `.bruno/`.
+
+## Avvio rapido (dalla lezione 08)
+
+```bash
+docker compose up -d --build                     # PostgreSQL + servizio antiriciclaggio simulato + MiniBank
+open http://localhost:8080/swagger-ui.html       # documentazione e prova delle API
+cd .bruno && bru run --env docker                # tutta la collection, lezione per lezione
+docker compose down
+```
