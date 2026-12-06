@@ -1,0 +1,50 @@
+meta {
+  name: Registra cliente
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/clienti
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Mario",
+    "cognome": "Rossi",
+    "codiceFiscale": "{{codiceFiscale}}",
+    "email": "{{email}}",
+    "dataNascita": "1990-05-14"
+  }
+}
+
+script:pre-request {
+  // Dati di test sempre diversi: dalla lezione 02 email e codice fiscale saranno unici
+  // nel database, così la collection si può rilanciare quante volte si vuole.
+  const lettere = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const L = () => lettere[Math.floor(Math.random() * lettere.length)];
+  const N = () => Math.floor(Math.random() * 10);
+  const cf = [L(), L(), L(), L(), L(), L(), N(), N(), L(), N(), N(), L(), N(), N(), N(), L()].join("");
+  bru.setVar("codiceFiscale", cf);
+  bru.setVar("email", "mario.rossi." + Date.now() + "@example.com");
+}
+
+script:post-response {
+  bru.setVar("clienteId", res.body.id);
+}
+
+tests {
+  test("risponde 201 Created", function() {
+    expect(res.status).to.equal(201);
+  });
+
+  test("restituisce l'id assegnato dalla banca", function() {
+    expect(res.body.id).to.be.a("number");
+  });
+
+  test("header Location punta al nuovo cliente", function() {
+    expect(res.headers["location"]).to.contain("/api/v1/clienti/" + res.body.id);
+  });
+}

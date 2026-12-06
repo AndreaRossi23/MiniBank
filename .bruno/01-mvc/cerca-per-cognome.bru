@@ -1,0 +1,28 @@
+meta {
+  name: Cerca per cognome
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/search?cognome=ross
+  body: none
+  auth: none
+}
+
+params:query {
+  cognome: ross
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("tutti i clienti trovati contengono 'ross' nel cognome", function() {
+    expect(res.body).to.not.be.empty;
+    res.body.forEach(function(cliente) {
+      expect(cliente.cognome.toLowerCase()).to.contain("ross");
+    });
+  });
+}

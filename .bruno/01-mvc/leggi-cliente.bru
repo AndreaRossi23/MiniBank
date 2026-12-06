@@ -1,0 +1,22 @@
+meta {
+  name: Leggi cliente
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/{{clienteId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("restituisce il cliente registrato", function() {
+    expect(res.body.codiceFiscale).to.equal(bru.getVar("codiceFiscale"));
+    expect(res.body.clienteDal).to.be.a("string");
+  });
+}
