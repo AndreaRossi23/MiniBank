@@ -24,12 +24,14 @@ public enum ErrorCode {
     // 404 - la risorsa non esiste
     CLIENTE_NON_TROVATO(HttpStatus.NOT_FOUND, "Cliente con id %d non trovato"),
     CONTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Conto %s non trovato"),
+    PRODOTTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Prodotto %s non trovato"),
     RISORSA_NON_TROVATA(HttpStatus.NOT_FOUND, "Risorsa non trovata"),
 
     // 409 - conflitto con lo stato attuale dei dati
     CODICE_FISCALE_GIA_REGISTRATO(HttpStatus.CONFLICT, "Esiste già un cliente con codice fiscale %s"),
     EMAIL_GIA_REGISTRATA(HttpStatus.CONFLICT, "L'email %s è già usata da un altro cliente"),
     DATI_DUPLICATI(HttpStatus.CONFLICT, "I dati inviati sono in conflitto con dati già presenti"),
+    PRODOTTO_GIA_ESISTENTE(HttpStatus.CONFLICT, "Esiste già un prodotto con codice %s"),
     CLIENTE_CON_CONTI(HttpStatus.CONFLICT, "Il cliente %d ha dei conti: non può essere eliminato"),
     OPERAZIONE_CONCORRENTE(HttpStatus.CONFLICT,
             "Il conto è stato modificato da un'altra operazione nello stesso momento: riprova"),
