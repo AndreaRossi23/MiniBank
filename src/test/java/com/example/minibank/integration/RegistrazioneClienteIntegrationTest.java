@@ -11,6 +11,7 @@ import org.mockserver.model.JsonBody;
 import org.mockserver.verify.VerificationTimes;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@code @DynamicPropertySource} imposta l'indirizzo del servizio prima che Spring parta.
  */
 @TestDiIntegrazione
+@WithMockUser(roles = "OPERATORE") // lezione 14: le API usate richiedono un operatore
 class RegistrazioneClienteIntegrationTest {
 
     private static final ClientAndServer servizioAntiriciclaggio = ClientAndServer.startClientAndServer(0);
