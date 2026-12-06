@@ -77,6 +77,12 @@
 			<artifactId>caffeine</artifactId>
 		</dependency>
 
+		<!-- Spring Batch (lezione 19) con i metadati dei job su database (JDBC) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-batch-jdbc</artifactId>
+		</dependency>
+
 		<!-- Spring Data JPA, con Hibernate come implementazione di JPA -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

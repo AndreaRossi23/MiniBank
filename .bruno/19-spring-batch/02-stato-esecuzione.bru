@@ -1,0 +1,29 @@
+meta {
+  name: Stato dell'esecuzione
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/operazioni/bonifici-massivi/{{idEsecuzione}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // Se il file era già stato elaborato non c'è un'esecuzione nuova da controllare: si salta la richiesta
+  if (!bru.getVar("idEsecuzione")) {
+    bru.runner.skipRequest();
+  }
+  await new Promise(function(fatto) { setTimeout(fatto, 3000); });
+}
+
+tests {
+  test("job completato: 2 bonifici eseguiti, 5 righe scartate con il motivo", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.stato).to.equal("COMPLETED");
+    expect(res.body.bonificiEseguiti).to.equal(2);
+    expect(res.body.righeScartate).to.equal(5);
+    expect(res.body.scarti.map(function(s) { return s.motivo; })).to.include("saldo insufficiente");
+  });
+}
