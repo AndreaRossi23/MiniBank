@@ -1,0 +1,18 @@
+meta {
+  name: Il prodotto disattivato resta consultabile
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti/{{codiceProdotto}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("esiste ancora ma non è attivo", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.attivo).to.equal(false);
+  });
+}

@@ -1,5 +1,5 @@
 # Profilo DEV: applicazione avviata dall'IDE, dipendenze in docker compose
-#   docker compose up -d postgres-db mockserver
+#   docker compose up -d postgres-db mongo-db mockserver
 spring:
   # Oltre allo schema, i dati di prova (db/dati-demo/R__dati_demo.sql): solo in questo profilo
   flyway:
@@ -8,6 +8,13 @@ spring:
     url: jdbc:postgresql://localhost:5433/minibank
     username: minibank
     password: minibank
+
+  # MongoDB di docker compose (utente root creato dal container, autenticazione sul database admin)
+  mongodb:
+    uri: mongodb://minibank:minibank@localhost:27017/minibank?authSource=admin
+  data:
+    mongodb:
+      auto-index-creation: true   # crea gli indici @Indexed all'avvio
 
 minibank:
   antiriciclaggio:
