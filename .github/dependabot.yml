@@ -1,10 +1,16 @@
 # Lezione 24 - Dependabot apre ogni settimana delle pull request per aggiornare le dipendenze.
 # La pipeline CI le verifica come qualunque altra modifica: si fa il merge solo se è tutto verde.
 # Le librerie vecchie sono la prima fonte di vulnerabilità: aggiornarle spesso e poco alla volta costa meno.
+#
+# Le versioni MAGGIORI (es. Java 25 → 27, TypeScript 6 → 7, Spring Boot 4 → 5) cambiano le API e richiedono
+# lavoro di migrazione: si decidono a mano, non con una pull request automatica. Qui si ignorano.
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     groups:
@@ -14,6 +20,9 @@ updates:
 
   - package-ecosystem: npm
     directory: /frontend
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     groups:
@@ -22,6 +31,9 @@ updates:
 
   - package-ecosystem: docker
     directory: /
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
 
