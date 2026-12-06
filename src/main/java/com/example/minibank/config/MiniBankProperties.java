@@ -42,7 +42,9 @@ public record MiniBankProperties(
 
         @Valid @NotNull Resilienza resilienza,
 
-        @Valid @NotNull Jwt jwt
+        @Valid @NotNull Jwt jwt,
+
+        @Valid @NotNull Sso sso
 ) {
 
     /** Dati identificativi della banca, usati per generare gli IBAN dei conti. */
@@ -90,6 +92,20 @@ public record MiniBankProperties(
         public String toString() {
             return "Jwt[issuer=" + issuer + ", durata=" + durata + "]"; // il segreto non si stampa
         }
+    }
+
+    /**
+     * Single Sign-On dei dipendenti con un identity provider OAuth2/OIDC, es. Keycloak (lezione 16).
+     *
+     * @param issuer    valore atteso del claim {@code iss} (l'indirizzo "pubblico" del realm)
+     * @param jwkSetUri da dove scaricare le chiavi pubbliche per verificare le firme
+     * @param audience  valore che deve comparire nel claim {@code aud}: il token è stato emesso per noi
+     */
+    public record Sso(
+            @NotBlank String issuer,
+            @NotNull URI jwkSetUri,
+            @NotBlank String audience
+    ) {
     }
 
     /** Servizio esterno di verifica antiriciclaggio (lezione 07). */

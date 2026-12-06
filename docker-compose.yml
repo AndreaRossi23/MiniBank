@@ -50,6 +50,24 @@ services:
     volumes:
       - ./mockserver:/config:ro
 
+  # Identity provider per il Single Sign-On dei dipendenti (lezione 16).
+  # Console di amministrazione: http://localhost:8180  (admin / admin, solo sviluppo)
+  # Realm, client e utenti importati all'avvio da keycloak/realm-minibank.json
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${MINIBANK_KEYCLOAK_ADMIN_PASSWORD:-admin}
+      # L'indirizzo "pubblico" di Keycloak: finisce nel claim iss dei token, qualunque sia la rete da cui lo si chiama
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/realm-minibank.json:/opt/keycloak/data/import/realm-minibank.json:ro
+
   app:
     build: .
     ports:

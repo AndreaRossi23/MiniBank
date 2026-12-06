@@ -53,7 +53,8 @@ class BonificoServiceTest {
                 new MiniBankProperties.Bonifici(new BigDecimal("1000.00")),
                 new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")),
                 new MiniBankProperties.Resilienza(2, 10),
-                new MiniBankProperties.Jwt("non-usata-in-questo-test", "minibank", java.time.Duration.ofMinutes(15)));
+                new MiniBankProperties.Jwt("non-usata-in-questo-test", "minibank", java.time.Duration.ofMinutes(15)),
+                new MiniBankProperties.Sso("http://sso.test", URI.create("http://sso.test/certs"), "minibank-api"));
         bonificoService = new BonificoService(contoRepository, movimentoRepository, properties);
 
         contoMario = new ContoEntity(IBAN_MARIO, cliente("Mario", "Rossi"));

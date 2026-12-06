@@ -1,0 +1,60 @@
+{
+  "realm": "minibank",
+  "displayName": "MiniBank - accesso dipendenti",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      { "name": "OPERATORE", "description": "Dipendente di MiniBank: anagrafica, catalogo, sportello" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "minibank-backoffice",
+      "name": "MiniBank Backoffice",
+      "description": "Applicazione dei dipendenti. Client pubblico: nessun segreto (gira nel browser o in uno strumento come Bruno).",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*", "http://localhost:8080/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        {
+          "name": "audience-minibank-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "minibank-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "mario.operatore",
+      "firstName": "Mario",
+      "lastName": "Bianchi",
+      "email": "mario.operatore@minibank.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [ { "type": "password", "value": "Operatore#2026", "temporary": false } ],
+      "realmRoles": ["OPERATORE", "default-roles-minibank"]
+    },
+    {
+      "username": "stagista",
+      "firstName": "Stefano",
+      "lastName": "Stagista",
+      "email": "stagista@minibank.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [ { "type": "password", "value": "Stagista#2026", "temporary": false } ],
+      "realmRoles": ["default-roles-minibank"]
+    }
+  ]
+}
