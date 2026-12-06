@@ -1,0 +1,17 @@
+meta {
+  name: Cliente eliminato (404)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti/{{clienteId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("dopo l'eliminazione risponde 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}

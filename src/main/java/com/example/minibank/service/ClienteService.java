@@ -1,56 +1,81 @@
 package com.example.minibank.service;
 
-import com.example.minibank.controller.model.ClienteRequest;
-import com.example.minibank.controller.model.ClienteResponse;
+import com.example.minibank.repository.ClienteRepository;
+import com.example.minibank.repository.model.ClienteEntity;
+import com.example.minibank.service.dto.ClienteDto;
+import com.example.minibank.service.mapper.ClienteMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Anagrafica dei clienti di MiniBank.
+ * Anagrafica dei clienti di MiniBank. Riceve e restituisce {@link ClienteDto}:
+ * le entity non escono mai da questa classe.
  * <p>
- * <b>Lezione 01:</b> i clienti sono salvati in una mappa in memoria e si perdono a ogni riavvio.
- * Nella lezione 02 la mappa sarà sostituita da PostgreSQL, senza cambiare il controller.
+ * <b>Lezione 02:</b> la mappa in memoria della lezione 01 è sostituita dal {@link ClienteRepository}.
+ * {@code @Transactional} apre una transazione sul database: se qualcosa fallisce a metà,
+ * le modifiche vengono annullate (lo sfrutteremo per il bonifico nella lezione 09).
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ClienteService {
 
-    /** ConcurrentHashMap: più richieste HTTP possono arrivare in parallelo. */
-    private final Map<Long, ClienteResponse> clienti = new ConcurrentHashMap<>();
-    private final AtomicLong sequenza = new AtomicLong();
+    private final ClienteRepository clienteRepository;
+    private final ClienteMapper clienteMapper;
 
-    public ClienteResponse registra(ClienteRequest request) {
-        long id = sequenza.incrementAndGet();
-        ClienteResponse cliente = new ClienteResponse(id, request.nome(), request.cognome(),
-                request.codiceFiscale(), request.email(), request.dataNascita(), LocalDate.now());
-        clienti.put(id, cliente);
-        log.info("Registrato cliente con id {}", id);
-        return cliente;
+    @Transactional
+    public ClienteDto registra(ClienteDto cliente) {
+        ClienteEntity salvato = clienteRepository.save(clienteMapper.toEntity(cliente));
+        log.info("Registrato cliente con id {}", salvato.getId());
+        return clienteMapper.toDto(salvato);
     }
 
-    public List<ClienteResponse> elenco() {
-        return clienti.values().stream()
-                .sorted(Comparator.comparing(ClienteResponse::id))
+    @Transactional(readOnly = true)
+    public List<ClienteDto> elenco() {
+        return clienteRepository.findAll().stream()
+                .map(clienteMapper::toDto)
                 .toList();
     }
 
-    /** Optional: sarà il controller a decidere che "assente" significa HTTP 404. */
-    public Optional<ClienteResponse> trova(Long id) {
-        return Optional.ofNullable(clienti.get(id));
+    @Transactional(readOnly = true)
+    public Optional<ClienteDto> trova(Long id) {
+        return clienteRepository.findById(id).map(clienteMapper::toDto);
     }
 
-    /** Esercizio della lezione: ricerca per (parte del) cognome, senza distinguere maiuscole. */
-    public List<ClienteResponse> cercaPerCognome(String cognome) {
-        return elenco().stream()
-                .filter(cliente -> cliente.cognome().toLowerCase().contains(cognome.toLowerCase()))
-                .toList();
+    /** Ricerca con query derivate: per cognome (lezione 01) o per città (esercizio della lezione 02). */
+    @Transactional(readOnly = true)
+    public List<ClienteDto> cerca(String cognome, String citta) {
+        List<ClienteEntity> trovati = citta != null
+                ? clienteRepository.findByCittaIgnoreCase(citta)
+                : clienteRepository.findByCognomeContainingIgnoreCaseOrderByCognomeAscNomeAsc(cognome == null ? "" : cognome);
+        return trovati.stream().map(clienteMapper::toDto).toList();
+    }
+
+    /**
+     * Si legge l'entity, si modificano i campi e a fine transazione Hibernate scrive
+     * l'UPDATE da solo ("dirty checking"): non serve chiamare save().
+     */
+    @Transactional
+    public Optional<ClienteDto> aggiorna(Long id, ClienteDto cliente) {
+        return clienteRepository.findById(id).map(entity -> {
+            clienteMapper.aggiorna(entity, cliente);
+            return clienteMapper.toDto(entity);
+        });
+    }
+
+    /** Restituisce false se il cliente non esiste, così il controller può rispondere 404. */
+    @Transactional
+    public boolean elimina(Long id) {
+        if (!clienteRepository.existsById(id)) {
+            return false;
+        }
+        clienteRepository.deleteById(id);
+        log.info("Eliminato cliente con id {}", id);
+        return true;
     }
 }

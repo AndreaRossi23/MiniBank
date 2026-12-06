@@ -29,6 +29,27 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Spring Data JPA, con Hibernate come implementazione di JPA -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!-- Driver JDBC di PostgreSQL: serve solo a runtime, non in compilazione -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Database in memoria usato SOLO dai test, così mvn verify non richiede Docker.
+		     Test di integrazione su PostgreSQL vero: lezione 13 (Testcontainers). -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- Lombok: genera getter, costruttori e logger a compile-time.
 		     La versione è gestita dal parent di Spring Boot (proprietà lombok.version). -->
 		<dependency>
