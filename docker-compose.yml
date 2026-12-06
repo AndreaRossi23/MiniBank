@@ -140,6 +140,9 @@ services:
       # Chiave dei token JWT (lezione 15): dal file .env; se assente o vuota, la chiave di SVILUPPO (pubblica)
       MINIBANK_JWT_SECRET: ${MINIBANK_JWT_SECRET:-bWluaWJhbmstY2hpYXZlLWRpLVNWSUxVUFBPLW5vbi11c2FyZS1pbi1wcm9kdXppb25lIQ==}
       SPRING_MONGODB_URI: mongodb://${MINIBANK_MONGO_USER:-minibank}:${MINIBANK_MONGO_PASSWORD:-minibank}@mongo-db:27017/minibank?authSource=admin
+    # Lezione 22: i flussi di accrediti si depositano in scambio/accrediti sul PC e l'app li vede in /scambio/accrediti
+    volumes:
+      - ./scambio/accrediti:/scambio/accrediti
     depends_on:
       postgres-db:
         condition: service_healthy

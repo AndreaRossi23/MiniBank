@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Lezione 22 - Il formato del flusso di accrediti in arrivo dalla rete interbancaria (versione semplificata di un SEPA).
+  Lo schema controlla la STRUTTURA: un file che non lo rispetta è rifiutato per intero, come fanno le reti di pagamento.
+  Le regole di business (conto esistente, IBAN con cifre di controllo corrette, ...) le controlla l'applicazione, accredito per accredito.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="flussoAccrediti">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="accredito" type="Accredito" minOccurs="1" maxOccurs="10000"/>
+            </xs:sequence>
+            <xs:attribute name="idFlusso" type="xs:string" use="required"/>
+            <xs:attribute name="bancaMittente" type="Abi" use="required"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="Accredito">
+        <xs:sequence>
+            <!-- Identificativo end-to-end del bonifico SEPA: al massimo 35 caratteri -->
+            <xs:element name="riferimento" type="Testo35"/>
+            <xs:element name="ordinante" type="Testo70"/>
+            <xs:element name="ibanBeneficiario" type="xs:string"/>
+            <xs:element name="importo" type="Importo"/>
+            <xs:element name="causale" type="Testo140" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="Abi">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\d{5}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="Importo">
+        <xs:restriction base="xs:decimal">
+            <xs:fractionDigits value="2"/>
+            <xs:totalDigits value="15"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="Testo35">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="Testo70">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="70"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="Testo140">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="140"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

@@ -22,6 +22,9 @@ target/
 ### VS Code ###
 .vscode/
 
+### Cartelle di scambio file (lezione 22) ###
+scambio/
+
 ### Segreti e report (mai nel repository) ###
 .env
 *.env.local

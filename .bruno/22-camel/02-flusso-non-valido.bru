@@ -1,0 +1,24 @@
+meta {
+  name: Flusso non conforme all'XSD
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/operazioni/accrediti
+  body: xml
+  auth: inherit
+}
+
+body:xml {
+  <flussoAccrediti idFlusso="FLX-ERRATO" bancaMittente="ABC">
+    <accredito><riferimento>R1</riferimento></accredito>
+  </flussoAccrediti>
+}
+
+tests {
+  test("400 FLUSSO_NON_VALIDO: il file è rifiutato per intero", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal("FLUSSO_NON_VALIDO");
+  });
+}

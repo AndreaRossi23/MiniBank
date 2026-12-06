@@ -7,5 +7,6 @@ target
 *.iml
 *.log
 frontend
+scambio
 keycloak
 mockserver
