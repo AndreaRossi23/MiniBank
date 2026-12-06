@@ -1,0 +1,17 @@
+meta {
+  name: Disattiva prodotto (soft delete)
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/prodotti/{{codiceProdotto}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 204", function() {
+    expect(res.status).to.equal(204);
+  });
+}
