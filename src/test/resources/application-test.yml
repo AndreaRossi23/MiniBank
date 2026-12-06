@@ -18,6 +18,8 @@ spring:
         read-timeout: 500ms
 
 minibank:
+  cors:
+    origini-consentite: http://localhost:4200
   sso:
     # Identity provider finto: il test SsoIntegrationTest pubblica le chiavi con MockServer
     issuer: http://sso.test/realms/minibank

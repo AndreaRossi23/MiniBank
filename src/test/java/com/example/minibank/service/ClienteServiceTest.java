@@ -69,7 +69,8 @@ class ClienteServiceTest {
             new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")),
                 new MiniBankProperties.Resilienza(2, 10),
                 new MiniBankProperties.Jwt("non-usata-in-questo-test", "minibank", java.time.Duration.ofMinutes(15)),
-                new MiniBankProperties.Sso("http://sso.test", URI.create("http://sso.test/certs"), "minibank-api"));
+                new MiniBankProperties.Sso("http://sso.test", URI.create("http://sso.test/certs"), "minibank-api"),
+                new MiniBankProperties.Cors(java.util.List.of()));
 
     @BeforeEach
     void setUp() {
