@@ -20,13 +20,19 @@ spring:
 
   jpa:
     hibernate:
-      # update: Hibernate crea e aggiorna le tabelle dalle entity. Nella lezione 10 arriva Flyway.
-      ddl-auto: update
+      # Lezione 10: lo schema lo creano le migrazioni Flyway. Hibernate si limita a VERIFICARE all'avvio
+      # che entity e tabelle coincidano: se una colonna manca o ha il tipo sbagliato, l'app non parte.
+      ddl-auto: validate
     # Niente query SQL eseguite durante il rendering della risposta: tutto avviene nel service
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
+
+  # Migrazioni (lezione 10): file db/migration/V<versione>__<descrizione>.sql, eseguiti in ordine all'avvio.
+  # Flyway registra quelli applicati nella tabella flyway_schema_history.
+  flyway:
+    locations: classpath:db/migration
 
   # Paginazione delle API (lezione 09): mai pagine enormi, anche se il client le chiede
   data:
