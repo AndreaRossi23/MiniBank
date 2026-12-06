@@ -19,6 +19,9 @@
 
 	<properties>
 		<java.version>25</java.version>
+		<!-- MapStruct non è gestito dal parent di Spring Boot: la versione va indicata qui -->
+		<mapstruct.version>1.6.3</mapstruct.version>
+		<lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 	</properties>
 
 	<dependencies>
@@ -50,6 +53,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- MapStruct: le annotazioni (@Mapper, @Mapping). L'implementazione la genera il processor a compile-time -->
+		<dependency>
+			<groupId>org.mapstruct</groupId>
+			<artifactId>mapstruct</artifactId>
+			<version>${mapstruct.version}</version>
+		</dependency>
+
 		<!-- Lombok: genera getter, costruttori e logger a compile-time.
 		     La versione è gestita dal parent di Spring Boot (proprietà lombok.version). -->
 		<dependency>
@@ -72,17 +82,28 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 
-			<!-- Da JDK 23 gli annotation processor vanno dichiarati esplicitamente:
-			     senza questo blocco Lombok non genera nulla e la compilazione fallisce. -->
+			<!-- Da JDK 23 gli annotation processor vanno dichiarati esplicitamente.
+			     Lombok e MapStruct lavorano entrambi a compile-time: il "binding" fa sì che
+			     MapStruct veda getter e costruttori già generati da Lombok. -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
 					<annotationProcessorPaths>
 						<path>
+							<groupId>org.mapstruct</groupId>
+							<artifactId>mapstruct-processor</artifactId>
+							<version>${mapstruct.version}</version>
+						</path>
+						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
 							<version>${lombok.version}</version>
+						</path>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok-mapstruct-binding</artifactId>
+							<version>${lombok-mapstruct-binding.version}</version>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
