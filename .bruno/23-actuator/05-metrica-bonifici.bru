@@ -1,0 +1,19 @@
+meta {
+  name: Metrica dei bonifici
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{managementUrl}}/actuator/metrics/minibank.bonifici.eseguiti
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("il contatore esiste (le cartelle precedenti hanno eseguito dei bonifici)", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.name).to.equal("minibank.bonifici.eseguiti");
+    expect(res.body.measurements[0].value).to.be.at.least(1);
+  });
+}

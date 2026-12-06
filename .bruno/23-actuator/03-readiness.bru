@@ -1,0 +1,18 @@
+meta {
+  name: Readiness
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{managementUrl}}/actuator/health/readiness
+  body: none
+  auth: none
+}
+
+tests {
+  test("pronta a ricevere traffico", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("UP");
+  });
+}

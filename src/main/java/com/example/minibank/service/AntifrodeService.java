@@ -3,6 +3,7 @@ package com.example.minibank.service;
 import com.example.minibank.config.MiniBankProperties;
 import com.example.minibank.eventi.BonificoEseguitoEvento;
 import com.example.minibank.service.dto.Segnalazione;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,6 +35,7 @@ public class AntifrodeService {
 
     private final JdbcTemplate jdbcTemplate;
     private final MiniBankProperties properties;
+    private final MeterRegistry metriche;
 
     @Transactional
     public void analizza(BonificoEseguitoEvento evento) {
@@ -76,6 +78,8 @@ public class AntifrodeService {
                 evento.idEvento(), evento.riferimento(), evento.ibanOrdinante(), evento.importo(), motivo,
                 Timestamp.valueOf(LocalDateTime.now()));
         log.warn("Segnalazione antifrode {} sul bonifico rif={}", motivo, evento.riferimento());
+        // Lezione 23: un contatore per motivo (tag). In Grafana: segnalazioni all'ora, divise per motivo
+        metriche.counter("minibank.antifrode.segnalazioni", "motivo", motivo).increment();
     }
 
     private static Timestamp utc(Instant istante) {
