@@ -1,0 +1,21 @@
+meta {
+  name: Backoffice con il token SSO
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenSso}}
+}
+
+tests {
+  test("l'operatore autenticato da Keycloak vede l'anagrafica", function() {
+    expect(res.status).to.equal(200);
+  });
+}
