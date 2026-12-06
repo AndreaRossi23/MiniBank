@@ -30,3 +30,7 @@ bruno-report.html
 ### OS ###
 .DS_Store
 Thumbs.db
+
+### Log su file ###
+logs/
+*.log
