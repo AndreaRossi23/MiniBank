@@ -9,6 +9,9 @@ import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
@@ -146,6 +149,32 @@ public class GlobalExceptionHandler {
         log.warn("Vincolo del database violato su {} {}", request.getMethod(), request.getRequestURI());
         log.debug("Dettaglio vincolo violato", ex);
         return risposta(ErrorCode.DATI_DUPLICATI, ErrorCode.DATI_DUPLICATI.formatta(), request, List.of());
+    }
+
+    /*
+     * Lezione 24: errori della richiesta riconosciuti da Spring MVC. Senza questi gestori finivano nella "rete di
+     * sicurezza" qui sotto e diventavano 500. Li ha scoperti l'esecuzione automatica della collection Bruno:
+     * una richiesta senza body inviata con Content-Type form-urlencoded riceveva 500 invece di 415.
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciFormatoNonSupportato(HttpMediaTypeNotSupportedException ex,
+                                                                         HttpServletRequest request) {
+        return risposta(ErrorCode.FORMATO_NON_SUPPORTATO,
+                ErrorCode.FORMATO_NON_SUPPORTATO.formatta(ex.getContentType(), ex.getSupportedMediaTypes()), request, List.of());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciMetodoNonSupportato(HttpRequestMethodNotSupportedException ex,
+                                                                        HttpServletRequest request) {
+        return risposta(ErrorCode.METODO_NON_SUPPORTATO,
+                ErrorCode.METODO_NON_SUPPORTATO.formatta(ex.getMethod()), request, List.of());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciParametroMancante(MissingServletRequestParameterException ex,
+                                                                      HttpServletRequest request) {
+        return risposta(ErrorCode.PARAMETRO_MANCANTE,
+                ErrorCode.PARAMETRO_MANCANTE.formatta(ex.getParameterName()), request, List.of());
     }
 
     /** Tutto il resto: è un errore nostro. Log completo per noi, messaggio generico per il client. */
