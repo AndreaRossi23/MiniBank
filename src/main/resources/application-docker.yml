@@ -1,0 +1,11 @@
+# Profilo DOCKER: applicazione in docker compose (SPRING_PROFILES_ACTIVE=docker nel compose).
+# Le password NON stanno qui: arrivano come variabili d'ambiente dal compose (che le legge dal file .env).
+spring:
+  datasource:
+    # Dentro la rete di Compose il database si raggiunge con il nome del servizio e la porta interna
+    url: jdbc:postgresql://postgres-db:5432/minibank
+    # username e password: variabili SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD
+
+minibank:
+  antiriciclaggio:
+    base-url: http://mockserver:1080

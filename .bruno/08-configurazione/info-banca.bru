@@ -1,0 +1,31 @@
+meta {
+  name: Info banca e profilo attivo
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/banca
+  body: none
+  auth: none
+}
+
+docs {
+  Con l'ambiente Bruno "local" ci si aspetta il profilo dev (app avviata dall'IDE),
+  con l'ambiente "docker" il profilo docker (app avviata con docker compose).
+}
+
+tests {
+  test("risponde 200 OK", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("è attivo il profilo atteso per questo ambiente", function() {
+    expect(res.body.profiliAttivi).to.include(bru.getEnvVar("profiloAtteso"));
+  });
+
+  test("la configurazione della banca è quella di application.yml", function() {
+    expect(res.body.abi).to.equal("99999");
+    expect(res.body.etaMinimaCliente).to.equal(18);
+  });
+}
