@@ -6,6 +6,7 @@ import com.example.minibank.domain.SaldoInsufficienteException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,9 +14,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Avvia il contesto di Spring e si fa iniettare il service: se il test passa, Spring ha trovato
  * i bean (@Service, @Repository, @Component) e li ha collegati tra loro.
- * La demo in console viene spenta con una property dedicata ai test.
+ * Il profilo "test" usa H2 e lascia spenta la demo in console.
  */
-@SpringBootTest(properties = "minibank.demo-avvio=false")
+@SpringBootTest
+@ActiveProfiles("test")
 class ContoServiceTest {
 
     @Autowired

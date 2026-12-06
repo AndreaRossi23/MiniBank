@@ -1,19 +1,22 @@
 # Verifica di fine lezione (tutto in container):  docker compose up -d --build
 # Sviluppo quotidiano (solo le dipendenze):        docker compose up -d postgres-db mockserver
 # Spegnimento (con -v cancella anche i dati):      docker compose down
+#
+# Credenziali (lezione 08): ${VARIABILE:-default} legge dal file .env (vedi .env.example);
+# se la variabile non c'è usa il default, così il progetto parte anche senza .env.
 services:
   postgres-db:
     image: postgres:16
     environment:
-      POSTGRES_DB: minibank
-      POSTGRES_USER: minibank
-      POSTGRES_PASSWORD: minibank
+      POSTGRES_DB: ${MINIBANK_DB_NAME:-minibank}
+      POSTGRES_USER: ${MINIBANK_DB_USER:-minibank}
+      POSTGRES_PASSWORD: ${MINIBANK_DB_PASSWORD:-minibank}
     ports:
       - "5433:5432"   # 5433 sul PC (IDE, DBeaver); 5432 dentro la rete di Compose
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U minibank -d minibank"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       retries: 10
 
@@ -34,11 +37,11 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # Dentro la rete di Compose i servizi si raggiungono con il nome del servizio
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/minibank
-      SPRING_DATASOURCE_USERNAME: minibank
-      SPRING_DATASOURCE_PASSWORD: minibank
-      ANTIRICICLAGGIO_BASE_URL: http://mockserver:1080
+      # Profilo dedicato (src/main/resources/application-docker.yml): indirizzi dei servizi nella rete di Compose
+      SPRING_PROFILES_ACTIVE: docker
+      # Solo i segreti passano da qui. Relaxed binding: SPRING_DATASOURCE_PASSWORD → spring.datasource.password
+      SPRING_DATASOURCE_USERNAME: ${MINIBANK_DB_USER:-minibank}
+      SPRING_DATASOURCE_PASSWORD: ${MINIBANK_DB_PASSWORD:-minibank}
     depends_on:
       postgres-db:
         condition: service_healthy
