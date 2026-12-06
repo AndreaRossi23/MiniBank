@@ -1,11 +1,9 @@
 package com.example.minibank;
 
+import com.example.minibank.support.TestDiIntegrazione;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@TestDiIntegrazione
 class MiniBankApplicationTests {
 
 	@Test

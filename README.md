@@ -23,6 +23,11 @@ ed è stato unito su `main` con lo stesso flusso richiesto ai corsisti (branch �
 | `06-log` | Logging | Correlation id per ogni richiesta, livelli corretti, dati personali mascherati |
 | `07-junit-mockserver` | JUnit e MockServer | Verifica **antiriciclaggio** esterna; test unit, `@WebMvcTest` e integrazione; copertura ≥ 80% |
 | `08-configurazione` | Configurazione e profili | `MiniBankProperties` validate, profili dev / test / docker / prod, segreti in `.env` |
+| `09-jpa-avanzato` | JPA avanzato | **Conti e movimenti** in relazione, estratto conto paginato, **bonifico** transazionale, N+1 |
+| `10-flyway` | Migrazioni | Schema in migrazioni Flyway versionate, vincoli CHECK, dati demo |
+| `11-mongo-docker` | MongoDB | **Catalogo prodotti** (conti, carte, mutui) su MongoDB |
+| `12-client-http` | Servizi esterni | Timeout, retry e bulkhead; **convertitore di valuta** con client `@HttpExchange` |
+| `13-testcontainers` | Testcontainers | Test di integrazione su PostgreSQL e MongoDB veri in container |
 | … | | le lezioni successive arrivano man mano |
 
 Ogni branch ha la sua nota in [`docs/lezioni/`](docs/lezioni): cosa aggiunge, come provarlo, concetti chiave ed esercizio.
@@ -36,12 +41,14 @@ git diff 01-mvc 02-jpa-docker       # cosa ha aggiunto esattamente quella lezion
 ./mvnw clean verify                 # compila e lancia i test (JDK 25)
 ```
 
-Requisiti: JDK 25, Docker (dalla lezione 02), [Bruno](https://www.usebruno.com/) per la collection in `.bruno/`.
+Requisiti: JDK 25, Docker (dalla lezione 02; dalla 13 anche per `mvn verify`), [Bruno](https://www.usebruno.com/) per la collection in `.bruno/`.
 
 ## Avvio rapido (dalla lezione 08)
 
+Dalla lezione 10 il database ha dati demo pronti da provare (clienti Lucia Ferrari, Paolo Esposito, Sara Romano e i loro conti).
+
 ```bash
-docker compose up -d --build                     # PostgreSQL + servizio antiriciclaggio simulato + MiniBank
+docker compose up -d --build                     # PostgreSQL, MongoDB, servizi esterni simulati e MiniBank
 open http://localhost:8080/swagger-ui.html       # documentazione e prova delle API
 cd .bruno && bru run --env docker                # tutta la collection, lezione per lezione
 docker compose down
