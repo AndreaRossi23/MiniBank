@@ -22,6 +22,9 @@ spring:
         base-url: http://localhost:1080
 
 minibank:
+  # L'app Angular (lezione 17)
+  cors:
+    origini-consentite: http://localhost:4200
   sso:
     # L'issuer è l'indirizzo pubblico di Keycloak (KC_HOSTNAME nel compose), lo stesso visto dal browser
     issuer: http://localhost:8180/realms/minibank

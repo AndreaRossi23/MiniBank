@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Tutta la configurazione di MiniBank (prefisso {@code minibank.*}) in un unico oggetto <b>tipizzato</b>.
@@ -44,7 +45,9 @@ public record MiniBankProperties(
 
         @Valid @NotNull Jwt jwt,
 
-        @Valid @NotNull Sso sso
+        @Valid @NotNull Sso sso,
+
+        @Valid @NotNull Cors cors
 ) {
 
     /** Dati identificativi della banca, usati per generare gli IBAN dei conti. */
@@ -106,6 +109,10 @@ public record MiniBankProperties(
             @NotNull URI jwkSetUri,
             @NotBlank String audience
     ) {
+    }
+
+    /** Frontend autorizzati a chiamare le API dal browser (lezione 17), es. http://localhost:4200. */
+    public record Cors(@NotNull List<String> originiConsentite) {
     }
 
     /** Servizio esterno di verifica antiriciclaggio (lezione 07). */
