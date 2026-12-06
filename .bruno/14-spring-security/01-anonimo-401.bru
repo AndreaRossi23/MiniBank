@@ -1,0 +1,18 @@
+meta {
+  name: Senza credenziali (401)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/clienti
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 401 NON_AUTENTICATO nel formato errore di MiniBank", function() {
+    expect(res.status).to.equal(401);
+    expect(res.body.code).to.equal("NON_AUTENTICATO");
+  });
+}

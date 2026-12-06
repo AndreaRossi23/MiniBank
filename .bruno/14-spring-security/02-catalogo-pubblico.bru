@@ -1,0 +1,17 @@
+meta {
+  name: Catalogo pubblico, senza credenziali
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/prodotti
+  body: none
+  auth: none
+}
+
+tests {
+  test("risponde 200 anche senza login", function() {
+    expect(res.status).to.equal(200);
+  });
+}
