@@ -1,0 +1,58 @@
+# =====================================================================================
+# Configurazione COMUNE a tutti gli ambienti (lezione 08: da .properties a YAML).
+# I file application-<profilo>.yml aggiungono o sovrascrivono solo ciò che cambia.
+#
+#   dev    → sviluppo dall'IDE (profilo di default)      application-dev.yml
+#   test   → test JUnit (@ActiveProfiles("test"))         src/test/resources/application-test.yml
+#   docker → applicazione in docker compose               application-docker.yml
+#   prod   → modello per la produzione                    application-prod.yml
+#
+# Ordine di precedenza (vince l'ultimo): application.yml < application-<profilo>.yml
+#   < variabili d'ambiente < argomenti da riga di comando (--chiave=valore)
+# =====================================================================================
+
+spring:
+  application:
+    name: minibank
+  profiles:
+    # Profilo usato se non se ne attiva nessuno (es. avvio dall'IDE senza parametri)
+    default: dev
+
+  jpa:
+    hibernate:
+      # update: Hibernate crea e aggiorna le tabelle dalle entity. Nella lezione 10 arriva Flyway.
+      ddl-auto: update
+    # Niente query SQL eseguite durante il rendering della risposta: tutto avviene nel service
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+# Configurazione di MiniBank: mappata sul record config/MiniBankProperties (validata all'avvio)
+minibank:
+  demo-avvio: false
+  banca:
+    nome: MiniBank
+    abi: "99999"        # tra virgolette: in YAML 01600 senza virgolette sarebbe un numero (e perderebbe lo zero)
+    cab: "01600"
+  clienti:
+    eta-minima: 18
+  antiriciclaggio:
+    # Nessun default qui: ogni profilo deve dire dove si trova il servizio
+    base-url:
+
+springdoc:
+  default-produces-media-type: application/json
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    root: INFO
+    com.example.minibank: INFO
+    # SQL di Hibernate tramite logger (DEBUG per vederlo, TRACE su org.hibernate.orm.jdbc.bind per i parametri)
+    org.hibernate.SQL: WARN
+  pattern:
+    # Il correlation id della richiesta (lezione 06) subito dopo il livello
+    level: "%5p [%X{correlationId:-}]"
