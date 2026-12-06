@@ -4,6 +4,7 @@
 #
 #   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
 #   SPRING_MONGODB_URI
+#   MINIBANK_CORS_ORIGINI   (indirizzo del frontend, separati da virgola se più di uno)
 #   MINIBANK_SSO_ISSUER, MINIBANK_SSO_JWKSETURI   (identity provider aziendale)
 #   MINIBANK_JWT_SECRET   (es. generata con: openssl rand -base64 48)
 #   MINIBANK_ANTIRICICLAGGIO_BASEURL
@@ -15,6 +16,8 @@ spring:
       ddl-auto: validate
 
 minibank:
+  cors:
+    origini-consentite: ${MINIBANK_CORS_ORIGINI}   # es. https://homebanking.minibank.example
   sso:
     issuer: ${MINIBANK_SSO_ISSUER}
     jwk-set-uri: ${MINIBANK_SSO_JWKSETURI}

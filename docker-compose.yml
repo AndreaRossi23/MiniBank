@@ -89,6 +89,14 @@ services:
       mockserver:
         condition: service_started
 
+  # L'app Angular di home banking (lezione 17): build con Node, servita da nginx su http://localhost:4200
+  web:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - app
+
 volumes:
   pgdata:
   mongodata:
