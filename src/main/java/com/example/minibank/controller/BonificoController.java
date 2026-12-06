@@ -11,6 +11,7 @@ import com.example.minibank.service.mapper.ContoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -20,7 +21,9 @@ public class BonificoController implements BonificoApi {
     private final BonificoService bonificoService;
     private final ContoMapper contoMapper;
 
+    /** Lezione 14: si può disporre un bonifico solo da un conto proprio (l'operatore da qualunque conto). */
     @Override
+    @PreAuthorize("@autorizzazioni.puoAccedereAlConto(#request.ibanOrdinante(), authentication)")
     public ResponseEntity<BonificoResponse> esegui(BonificoRequest request) {
         EsitoBonifico esito = bonificoService.esegui(
                 Iban.di(request.ibanOrdinante()),

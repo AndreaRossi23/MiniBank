@@ -1,8 +1,11 @@
 package com.example.minibank.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,9 +19,16 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
+    private static final String SCHEMA_SICUREZZA = "minibank";
+
     @Bean
     public OpenAPI miniBankOpenApi() {
-        return new OpenAPI().info(new Info()
+        return new OpenAPI()
+                // Lezione 14: il pulsante "Authorize" della Swagger UI chiede username e password
+                .components(new Components().addSecuritySchemes(SCHEMA_SICUREZZA,
+                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
+                .addSecurityItem(new SecurityRequirement().addList(SCHEMA_SICUREZZA))
+                .info(new Info()
                 .title("MiniBank API")
                 .version("v1")
                 .description("""

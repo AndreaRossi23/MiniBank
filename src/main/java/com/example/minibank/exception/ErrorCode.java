@@ -21,6 +21,10 @@ public enum ErrorCode {
     PARAMETRO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Il parametro '%s' non è valido"),
     ORDINAMENTO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Non si può ordinare per '%s'. Campi consentiti: %s"),
 
+    // 401 / 403 - sicurezza (lezione 14)
+    NON_AUTENTICATO(HttpStatus.UNAUTHORIZED, "Autenticazione richiesta: credenziali assenti o non valide"),
+    ACCESSO_NEGATO(HttpStatus.FORBIDDEN, "Non hai i permessi per questa operazione"),
+
     // 404 - la risorsa non esiste
     CLIENTE_NON_TROVATO(HttpStatus.NOT_FOUND, "Cliente con id %d non trovato"),
     CONTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Conto %s non trovato"),
@@ -31,6 +35,7 @@ public enum ErrorCode {
     CODICE_FISCALE_GIA_REGISTRATO(HttpStatus.CONFLICT, "Esiste già un cliente con codice fiscale %s"),
     EMAIL_GIA_REGISTRATA(HttpStatus.CONFLICT, "L'email %s è già usata da un altro cliente"),
     DATI_DUPLICATI(HttpStatus.CONFLICT, "I dati inviati sono in conflitto con dati già presenti"),
+    USERNAME_GIA_USATO(HttpStatus.CONFLICT, "Lo username %s è già in uso"),
     PRODOTTO_GIA_ESISTENTE(HttpStatus.CONFLICT, "Esiste già un prodotto con codice %s"),
     CLIENTE_CON_CONTI(HttpStatus.CONFLICT, "Il cliente %d ha dei conti: non può essere eliminato"),
     OPERAZIONE_CONCORRENTE(HttpStatus.CONFLICT,

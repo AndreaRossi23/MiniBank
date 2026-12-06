@@ -11,6 +11,7 @@ import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -41,6 +42,16 @@ public class GlobalExceptionHandler {
         // Solo il codice: il messaggio può contenere dati personali (es. il codice fiscale duplicato)
         log.warn("Richiesta rifiutata {} su {} {}", ex.getErrorCode(), request.getMethod(), request.getRequestURI());
         return risposta(ex.getErrorCode(), ex.getMessage(), request, List.of());
+    }
+
+    /**
+     * {@code @PreAuthorize} negato (lezione 14): l'eccezione nasce dentro il controller, quindi arriva qui
+     * e non all'AccessDeniedHandler dei filtri. Senza questo metodo finirebbe nel 500 generico.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> gestisciAccessoNegato(AccessDeniedException ex, HttpServletRequest request) {
+        log.warn("Accesso negato su {} {}", request.getMethod(), request.getRequestURI());
+        return risposta(ErrorCode.ACCESSO_NEGATO, ErrorCode.ACCESSO_NEGATO.formatta(), request, List.of());
     }
 
     /** Regola del dominio (lezione 00) violata durante un addebito: il bonifico viene annullato (rollback). */
