@@ -18,20 +18,6 @@
 | `GlobalExceptionHandler`, `ErrorCode` | 405, 415 e parametro mancante con il loro status invece di 500 (bug trovato dai test delle API) |
 | `.bruno/` | valori di `.env` tra virgolette, ordine delle cartelle corretto (problemi trovati eseguendo la collection da riga di comando) |
 
-## Cosa ha trovato la prima esecuzione automatica
-
-Fino alla lezione 23 la collection Bruno era stata provata richiesta per richiesta, dall'interfaccia. La prima esecuzione
-**completa e automatica** (99 richieste, 125 test) ha trovato tre problemi veri, nessuno dei quali visibile dai test JUnit:
-
-1. **500 invece di 415**: una richiesta senza body era inviata come `form-urlencoded`; Spring MVC la rifiuta, ma il gestore
-   "rete di sicurezza" della lezione 04 trasformava *ogni* eccezione non prevista in un 500. Corretto con gestori dedicati
-   (405, 415, 400) e due nuovi test in `ClienteControllerTest`.
-2. **Password troncata**: nel file `.env` tutto ciò che segue `#` è un commento, quindi `Operatore#2026` diventava `Operatore`
-   e il login falliva. Corretto mettendo i valori tra virgolette.
-3. **Ordine di esecuzione**: la cartella di login aveva `seq: 0` ed era eseguita per **ultima**. Corretto numerando da 1.
-
-È esattamente il motivo per cui si automatizza: quello che si prova "a mano" si prova in un ordine e in un contesto diversi ogni volta.
-
 ## La pipeline
 
 ```
