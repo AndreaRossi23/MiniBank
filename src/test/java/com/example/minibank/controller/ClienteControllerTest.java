@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -113,5 +114,20 @@ class ClienteControllerTest {
         mockMvc.perform(post("/api/v1/clienti").contentType(MediaType.APPLICATION_JSON).content(BODY_VALIDO))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("SERVIZIO_ESTERNO_NON_DISPONIBILE"));
+    }
+
+    // Lezione 24: errori di formato e di metodo con il loro status, non 500 (bug trovato dai test delle API)
+    @Test
+    void contentTypeNonSupportatoRisponde415() throws Exception {
+        mockMvc.perform(post("/api/v1/clienti").contentType(MediaType.APPLICATION_FORM_URLENCODED).content("nome=Mario"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("FORMATO_NON_SUPPORTATO"));
+    }
+
+    @Test
+    void metodoNonSupportatoRisponde405() throws Exception {
+        mockMvc.perform(delete("/api/v1/clienti"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.code").value("METODO_NON_SUPPORTATO"));
     }
 }

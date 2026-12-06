@@ -22,6 +22,11 @@ public enum ErrorCode {
     FLUSSO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Flusso di accrediti non valido: %s"),
     PARAMETRO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Il parametro '%s' non è valido"),
     ORDINAMENTO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Non si può ordinare per '%s'. Campi consentiti: %s"),
+    PARAMETRO_MANCANTE(HttpStatus.BAD_REQUEST, "Il parametro obbligatorio '%s' è assente"),
+
+    // 405 / 415 - la richiesta usa un metodo o un formato che l'endpoint non accetta (lezione 24)
+    METODO_NON_SUPPORTATO(HttpStatus.METHOD_NOT_ALLOWED, "Il metodo %s non è supportato da questo endpoint"),
+    FORMATO_NON_SUPPORTATO(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Il formato %s non è supportato: usare %s"),
 
     // 401 / 403 - sicurezza (lezione 14)
     NON_AUTENTICATO(HttpStatus.UNAUTHORIZED, "Autenticazione richiesta: credenziali assenti o non valide"),
