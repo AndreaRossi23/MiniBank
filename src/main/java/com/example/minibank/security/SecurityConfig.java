@@ -3,7 +3,9 @@ package com.example.minibank.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -22,6 +24,9 @@ import org.springframework.security.web.SecurityFilterChain;
  * <p>
  * <b>Lezione 14</b>: regole per URL e ruolo, {@code @PreAuthorize} sui dati, BCrypt, 401/403 in JSON.
  * <p>
+ * <b>Lezione 16</b>: i token possono arrivare da due emittenti (MiniBank per i clienti, Keycloak per i dipendenti):
+ * il {@code risolutoreEmittenti} ({@link EmittentiTokenConfig}) sceglie come verificarli.
+ * <p>
  * <b>Lezione 15</b>: al posto di HTTP Basic, MiniBank è un <b>resource server</b> OAuth2:
  * <ul>
  *   <li>il login ({@code POST /api/v1/auth/token}) verifica username e password <b>una volta</b> e restituisce un JWT;</li>
@@ -34,13 +39,16 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, RisposteErroreSicurezza risposteErrore) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, RisposteErroreSicurezza risposteErrore,
+                                                   AuthenticationManagerResolver<HttpServletRequest> risolutoreEmittenti)
+            throws Exception {
         http
                 .sessionManagement(sessioni -> sessioni.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable)
-                // Lezione 15: token JWT nell'header Authorization (Bearer) invece di HTTP Basic
+                // Lezione 15: token JWT nell'header Authorization (Bearer) invece di HTTP Basic.
+                // Lezione 16: più emittenti, ognuno con le sue chiavi e le sue regole sui ruoli.
                 .oauth2ResourceServer(resourceServer -> resourceServer
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(ruoliDalToken()))
+                        .authenticationManagerResolver(risolutoreEmittenti)
                         .authenticationEntryPoint(risposteErrore))
                 .exceptionHandling(errori -> errori
                         .authenticationEntryPoint(risposteErrore)
