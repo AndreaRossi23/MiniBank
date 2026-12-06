@@ -1,5 +1,7 @@
 package com.example.minibank.service;
 
+import com.example.minibank.client.antiriciclaggio.AntiriciclaggioClient;
+import com.example.minibank.client.antiriciclaggio.VerificaResponse;
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
 import com.example.minibank.logging.DatiSensibili;
@@ -20,7 +22,7 @@ import java.util.List;
  * Anagrafica dei clienti di MiniBank. Riceve e restituisce {@link ClienteDto}.
  * <p>
  * Qui vivono le <b>regole di business</b> (validazione semantica): unicità di codice fiscale
- * ed email, cliente maggiorenne. La validazione sintattica sta nella request.
+ * ed email, cliente maggiorenne, verifica antiriciclaggio (lezione 07). La validazione sintattica sta nella request.
  * <p>
  * <b>Lezione 06 - quale livello di log?</b>
  * <ul>
@@ -41,6 +43,7 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
     private final ClienteMapper clienteMapper;
+    private final AntiriciclaggioClient antiriciclaggioClient;
 
     @Transactional
     public ClienteDto registra(ClienteDto cliente) {
@@ -54,8 +57,14 @@ public class ClienteService {
         if (clienteRepository.existsByEmail(cliente.email())) {
             throw new MiniBankException(ErrorCode.EMAIL_GIA_REGISTRATA, cliente.email());
         }
+        // Lezione 07: verifica esterna, fatta per ultima (è la più costosa) e solo se i controlli interni sono passati
+        VerificaResponse verifica = antiriciclaggioClient.verifica(cliente.codiceFiscale());
+        if (!verifica.isConsentito()) {
+            log.warn("Registrazione bloccata dalla verifica antiriciclaggio rif={}", verifica.riferimento());
+            throw new MiniBankException(ErrorCode.CLIENTE_NON_AMMISSIBILE);
+        }
         ClienteEntity salvato = clienteRepository.save(clienteMapper.toEntity(cliente));
-        log.info("Registrato cliente id={}", salvato.getId());
+        log.info("Registrato cliente id={} verifica antiriciclaggio rif={}", salvato.getId(), verifica.riferimento());
         return clienteMapper.toDto(salvato);
     }
 

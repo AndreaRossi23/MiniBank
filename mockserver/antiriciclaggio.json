@@ -1,0 +1,48 @@
+[
+  {
+    "id": "antiriciclaggio-segnalato",
+    "priority": 10,
+    "httpRequest": {
+      "method": "POST",
+      "path": "/api/v1/verifiche",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$[?(@.codiceFiscale =~ /SGN.*/)]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": { "Content-Type": ["application/json"] },
+      "body": { "esito": "SEGNALATO", "riferimento": "AML-SIM-0002" }
+    }
+  },
+  {
+    "id": "antiriciclaggio-errore",
+    "priority": 10,
+    "httpRequest": {
+      "method": "POST",
+      "path": "/api/v1/verifiche",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$[?(@.codiceFiscale =~ /ERR.*/)]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 500,
+      "body": "Errore simulato del servizio antiriciclaggio"
+    }
+  },
+  {
+    "id": "antiriciclaggio-consentito",
+    "priority": 0,
+    "httpRequest": {
+      "method": "POST",
+      "path": "/api/v1/verifiche"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": { "Content-Type": ["application/json"] },
+      "body": { "esito": "CONSENTITO", "riferimento": "AML-SIM-0001" }
+    }
+  }
+]
