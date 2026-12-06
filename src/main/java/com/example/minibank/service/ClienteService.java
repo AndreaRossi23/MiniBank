@@ -2,6 +2,7 @@ package com.example.minibank.service;
 
 import com.example.minibank.client.antiriciclaggio.AntiriciclaggioClient;
 import com.example.minibank.client.antiriciclaggio.VerificaResponse;
+import com.example.minibank.config.MiniBankProperties;
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
 import com.example.minibank.logging.DatiSensibili;
@@ -39,11 +40,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ClienteService {
 
-    private static final int ETA_MINIMA = 18;
-
     private final ClienteRepository clienteRepository;
     private final ClienteMapper clienteMapper;
     private final AntiriciclaggioClient antiriciclaggioClient;
+    private final MiniBankProperties properties;
 
     @Transactional
     public ClienteDto registra(ClienteDto cliente) {
@@ -121,8 +121,9 @@ public class ClienteService {
                 .orElseThrow(() -> new MiniBankException(ErrorCode.CLIENTE_NON_TROVATO, id));
     }
 
-    private static void verificaMaggiorenne(LocalDate dataNascita) {
-        if (Period.between(dataNascita, LocalDate.now()).getYears() < ETA_MINIMA) {
+    /** Lezione 08: l'età minima viene dalla configurazione (minibank.clienti.eta-minima). */
+    private void verificaMaggiorenne(LocalDate dataNascita) {
+        if (Period.between(dataNascita, LocalDate.now()).getYears() < properties.clienti().etaMinima()) {
             throw new MiniBankException(ErrorCode.CLIENTE_MINORENNE);
         }
     }
