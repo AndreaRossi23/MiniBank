@@ -18,6 +18,7 @@ public enum ErrorCode {
     // 400 - la richiesta è sbagliata: il client deve correggerla
     RICHIESTA_NON_VALIDA(HttpStatus.BAD_REQUEST, "La richiesta contiene dati non validi"),
     JSON_NON_LEGGIBILE(HttpStatus.BAD_REQUEST, "Il corpo della richiesta non è un JSON valido"),
+    FILE_VUOTO(HttpStatus.BAD_REQUEST, "Il file caricato è vuoto"),
     PARAMETRO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Il parametro '%s' non è valido"),
     ORDINAMENTO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Non si può ordinare per '%s'. Campi consentiti: %s"),
 
@@ -28,6 +29,7 @@ public enum ErrorCode {
     // 404 - la risorsa non esiste
     CLIENTE_NON_TROVATO(HttpStatus.NOT_FOUND, "Cliente con id %d non trovato"),
     CONTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Conto %s non trovato"),
+    ESECUZIONE_NON_TROVATA(HttpStatus.NOT_FOUND, "Esecuzione %d non trovata"),
     ESTRATTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Estratto conto %s non trovato"),
     PRODOTTO_NON_TROVATO(HttpStatus.NOT_FOUND, "Prodotto %s non trovato"),
     RISORSA_NON_TROVATA(HttpStatus.NOT_FOUND, "Risorsa non trovata"),
@@ -37,6 +39,8 @@ public enum ErrorCode {
     EMAIL_GIA_REGISTRATA(HttpStatus.CONFLICT, "L'email %s è già usata da un altro cliente"),
     DATI_DUPLICATI(HttpStatus.CONFLICT, "I dati inviati sono in conflitto con dati già presenti"),
     ESTRATTO_NON_PRONTO(HttpStatus.CONFLICT, "L'estratto conto %s non è ancora pronto: riprova tra poco"),
+    FILE_GIA_ELABORATO(HttpStatus.CONFLICT, "Questo file è già stato elaborato con successo"),
+    FILE_IN_ELABORAZIONE(HttpStatus.CONFLICT, "Questo file è in elaborazione proprio ora"),
     USERNAME_GIA_USATO(HttpStatus.CONFLICT, "Lo username %s è già in uso"),
     PRODOTTO_GIA_ESISTENTE(HttpStatus.CONFLICT, "Esiste già un prodotto con codice %s"),
     CLIENTE_CON_CONTI(HttpStatus.CONFLICT, "Il cliente %d ha dei conti: non può essere eliminato"),
