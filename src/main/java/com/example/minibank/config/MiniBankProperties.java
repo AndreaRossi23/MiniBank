@@ -37,7 +37,9 @@ public record MiniBankProperties(
 
         @Valid @NotNull Bonifici bonifici,
 
-        @Valid @NotNull Antiriciclaggio antiriciclaggio
+        @Valid @NotNull Antiriciclaggio antiriciclaggio,
+
+        @Valid @NotNull Resilienza resilienza
 ) {
 
     /** Dati identificativi della banca, usati per generare gli IBAN dei conti. */
@@ -59,6 +61,16 @@ public record MiniBankProperties(
     public record Bonifici(
             @NotNull @DecimalMin(value = "0.01", message = "il massimale deve essere positivo")
             BigDecimal importoMassimo
+    ) {
+    }
+
+    /**
+     * Politica di retry verso i servizi esterni (lezione 12), letta da {@code @Retryable} con i placeholder
+     * {@code ${minibank.resilienza.*}}. Validarla qui fa fallire l'avvio se è sbagliata.
+     */
+    public record Resilienza(
+            @Min(value = 0, message = "i tentativi non possono essere negativi") @Max(5) int tentativi,
+            @Min(value = 0) @Max(10_000) long attesaMs
     ) {
     }
 
