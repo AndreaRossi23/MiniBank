@@ -7,7 +7,9 @@ import com.example.minibank.config.MiniBankProperties;
 import com.example.minibank.exception.ErrorCode;
 import com.example.minibank.exception.MiniBankException;
 import com.example.minibank.repository.ClienteRepository;
+import com.example.minibank.domain.Iban;
 import com.example.minibank.repository.model.ClienteEntity;
+import com.example.minibank.repository.model.ContoEntity;
 import com.example.minibank.service.dto.ClienteDto;
 import com.example.minibank.service.mapper.ClienteMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -59,9 +62,10 @@ class ClienteServiceTest {
     private ClienteService clienteService;
 
     /** La configurazione è un record: nei test la costruiamo direttamente, senza file YAML. */
-    private static final MiniBankProperties PROPERTIES = new MiniBankProperties(false,
+    private static final MiniBankProperties PROPERTIES = new MiniBankProperties(
             new MiniBankProperties.Banca("MiniBank", "99999", "01600"),
             new MiniBankProperties.Clienti(18),
+            new MiniBankProperties.Bonifici(new BigDecimal("50000.00")),
             new MiniBankProperties.Antiriciclaggio(URI.create("http://localhost:1080")));
 
     @BeforeEach
@@ -274,6 +278,18 @@ class ClienteServiceTest {
             clienteService.elimina(1L);
 
             verify(clienteRepository).delete(esistente);
+        }
+
+        @Test
+        @DisplayName("non elimina un cliente che ha dei conti (lezione 09)")
+        void nonEliminaUnClienteConConti() {
+            ClienteEntity conConti = entity(1L);
+            conConti.getConti().add(new ContoEntity(Iban.di("IT60X0542811101000000123456"), conConti));
+            when(clienteRepository.findById(1L)).thenReturn(Optional.of(conConti));
+
+            assertThatThrownBy(() -> clienteService.elimina(1L))
+                    .extracting("errorCode").isEqualTo(ErrorCode.CLIENTE_CON_CONTI);
+            verify(clienteRepository, never()).delete(any());
         }
 
         @Test
