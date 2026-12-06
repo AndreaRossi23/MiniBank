@@ -1,0 +1,4 @@
+# Fine riga LF per tutti i file di testo (evita diff "fantasma" tra Windows, Linux e macOS)
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
