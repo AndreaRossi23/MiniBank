@@ -19,6 +19,7 @@ public enum ErrorCode {
     RICHIESTA_NON_VALIDA(HttpStatus.BAD_REQUEST, "La richiesta contiene dati non validi"),
     JSON_NON_LEGGIBILE(HttpStatus.BAD_REQUEST, "Il corpo della richiesta non è un JSON valido"),
     FILE_VUOTO(HttpStatus.BAD_REQUEST, "Il file caricato è vuoto"),
+    FLUSSO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Flusso di accrediti non valido: %s"),
     PARAMETRO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Il parametro '%s' non è valido"),
     ORDINAMENTO_NON_VALIDO(HttpStatus.BAD_REQUEST, "Non si può ordinare per '%s'. Campi consentiti: %s"),
 
