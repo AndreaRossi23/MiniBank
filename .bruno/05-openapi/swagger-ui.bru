@@ -1,0 +1,17 @@
+meta {
+  name: Swagger UI
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/swagger-ui/index.html
+  body: none
+  auth: none
+}
+
+tests {
+  test("la Swagger UI risponde", function() {
+    expect(res.status).to.equal(200);
+  });
+}
