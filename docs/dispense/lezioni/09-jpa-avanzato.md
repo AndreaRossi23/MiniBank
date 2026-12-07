@@ -3,7 +3,6 @@ numero: 09
 titolo: JPA avanzato
 sottotitolo: Conti e movimenti in relazione, il bonifico transazionale, paginazione e il problema N+1
 branch: 09-jpa-avanzato
-durata: 4 ore (teoria 2 h, pratica 2 h)
 prerequisiti: lezioni 02 (JPA di base), 04 (errori), 08 (configurazione)
 ---
 

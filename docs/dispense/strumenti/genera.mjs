@@ -78,6 +78,8 @@ function estrai(contenuto, o, dove) {
     }
     righe = righe.slice(inizio, fine + 1);
   }
+  // Tabulazioni → 4 spazi (es. pom.xml), DOPO la ricerca: le regex vedono il file com'è
+  righe = righe.map(r => r.replace(/\t/g, '    '));
   // Toglie il rientro comune, così un metodo estratto da una classe parte dal margine
   const rientro = Math.min(...righe.filter(r => r.trim()).map(r => r.match(/^ */)[0].length));
   if (Number.isFinite(rientro) && rientro > 0) righe = righe.map(r => r.slice(rientro));
