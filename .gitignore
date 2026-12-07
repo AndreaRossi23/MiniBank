@@ -37,3 +37,6 @@ Thumbs.db
 ### Log su file ###
 logs/
 *.log
+
+### Dispense: file intermedi della generazione ###
+docs/dispense/build/

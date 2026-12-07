@@ -1,0 +1,162 @@
+/* Dispense del Percorso Java & Spring Boot - tema TAS Group
+ * Blu notte istituzionale e la sfumatura del marchio (arancio → magenta → viola). */
+:root {
+  --blu: #0B1530;
+  --blu-medio: #1E2A4D;
+  --arancio: #FF8A00;
+  --magenta: #E5399A;
+  --viola: #A21CF0;
+  --sfumatura: linear-gradient(90deg, #FF8A00 0%, #E5399A 50%, #A21CF0 100%);
+  --testo: #1C2233;
+  --grigio: #5C6478;
+  --bordo: #E3E5EE;
+  --fondo-codice: #F6F7FB;
+}
+
+@page { size: A4; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 10.5pt; line-height: 1.55; color: var(--testo); margin: 0;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* ---------------------------------------------------------------- Copertina */
+.pagina-copertina { margin: 0; }
+.copertina {
+  width: 210mm; height: 297mm; position: relative; overflow: hidden; color: #fff;
+  background: var(--blu) url("copertina.jpg") center right / cover no-repeat;
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 0 20mm 22mm;
+}
+.copertina-testo { margin-bottom: 30mm; }
+.copertina-percorso {
+  font-size: 12pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #C9CCDA;
+  padding-bottom: 5mm; margin-bottom: 10mm; border-bottom: 2px solid; border-image: var(--sfumatura) 1; width: 120mm;
+}
+.copertina-etichetta {
+  display: inline-block; font-size: 11pt; font-weight: 700; padding: 1.5mm 4mm; border-radius: 2mm;
+  background: var(--sfumatura); margin-bottom: 6mm;
+}
+.copertina h1 { font-size: 34pt; line-height: 1.1; margin: 0 0 6mm; font-weight: 800; max-width: 165mm; }
+.copertina p { font-size: 15pt; line-height: 1.35; color: #DADCE8; margin: 0; max-width: 150mm; }
+.copertina-piede { font-size: 9.5pt; color: #AEB3C7; }
+.copertina-piede code { color: #fff; background: rgba(255,255,255,.12); padding: .3mm 1.5mm; border-radius: 1mm; }
+
+/* ---------------------------------------------------------------- Pagina indice */
+.indice { page-break-after: always; }
+.indice-intestazione { border-left: 5px solid; border-image: linear-gradient(180deg, #FF8A00, #E5399A, #A21CF0) 1; padding-left: 6mm; margin-bottom: 8mm; }
+.indice-numero { font-size: 10pt; font-weight: 700; color: var(--magenta); text-transform: uppercase; letter-spacing: .1em; }
+.indice h1 { font-size: 24pt; color: var(--blu); margin: 1mm 0 2mm; line-height: 1.15; }
+.sottotitolo { font-size: 13pt; color: var(--grigio); margin: 0; }
+.scheda { display: flex; gap: 4mm; margin: 0 0 8mm; }
+.scheda > div { flex: 1; background: #F4F1FB; border-radius: 2mm; padding: 3mm 4mm; font-size: 9.5pt; }
+.scheda span { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--grigio); margin-bottom: 1mm; }
+h2.no-indice { margin-top: 4mm; }
+.voci { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 8mm; }
+.voci li { break-inside: avoid; }
+.voci li.livello-2 { font-weight: 600; margin-top: 2mm; counter-increment: voce; font-size: 9.5pt; }
+.voci li.livello-2::before { content: counter(voce) ". "; color: var(--magenta); }
+.voci li.livello-3 { margin-left: 5mm; font-size: 8.5pt; color: var(--grigio); margin-bottom: .3mm; }
+.voci a { color: inherit; text-decoration: none; }
+.voci { counter-reset: voce; }
+
+/* Volume */
+.volume h1 { font-size: 22pt; color: var(--blu); }
+.elenco-lezioni { list-style: none; padding: 0; }
+.elenco-lezioni li { padding: 2.2mm 0; border-bottom: 1px solid var(--bordo); font-weight: 600; color: var(--blu); }
+.elenco-lezioni li span { display: inline-block; width: 12mm; color: var(--magenta); font-weight: 800; }
+.elenco-lezioni li em { display: block; margin-left: 12mm; font-style: normal; font-weight: 400; font-size: 9pt; color: var(--grigio); }
+.nota-volume { margin-top: 8mm; color: var(--grigio); font-size: 9.5pt; }
+
+/* ---------------------------------------------------------------- Titoli e testo */
+main h2 {
+  font-size: 17pt; color: var(--blu); margin: 9mm 0 3mm; padding-bottom: 2mm; line-height: 1.2;
+  border-bottom: 2px solid; border-image: var(--sfumatura) 1; break-after: avoid;
+  counter-increment: capitolo;
+}
+main { counter-reset: capitolo; }
+main h2::before { content: counter(capitolo) ". "; color: var(--magenta); }
+main h2.a-capo { break-before: page; }
+main h3 { font-size: 12.5pt; color: var(--blu-medio); margin: 6mm 0 2mm; break-after: avoid; }
+main h4 { font-size: 10.5pt; color: var(--viola); margin: 4mm 0 1mm; break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+strong { color: var(--blu); }
+a { color: var(--viola); }
+hr { border: 0; height: 2px; background: var(--sfumatura); margin: 6mm 0; }
+
+/* Codice in linea */
+:not(pre) > code {
+  font-family: "JetBrains Mono", "Noto Sans Mono", monospace; font-size: 8.8pt;
+  background: #F1EEFA; color: #5A1C8C; padding: .2mm 1.2mm; border-radius: 1mm;
+}
+
+/* Blocchi di codice */
+figure { margin: 3mm 0 4mm; }
+figure.codice { border: 1px solid var(--bordo); border-radius: 2mm; overflow: hidden; }
+/* I blocchi brevi non si spezzano; quelli lunghi sì (altrimenti lascerebbero mezza pagina vuota) */
+figure.codice.breve { break-inside: avoid; }
+figure.codice figcaption {
+  font-family: "JetBrains Mono", monospace; font-size: 7.5pt; color: #fff; background: var(--blu); break-after: avoid;
+  padding: 1.5mm 3mm; border-bottom: 2px solid; border-image: var(--sfumatura) 1;
+}
+pre { margin: 0; }
+pre code.hljs {
+  display: block; font-family: "JetBrains Mono", "Noto Sans Mono", monospace; font-size: 8.2pt; line-height: 1.45;
+  background: var(--fondo-codice); padding: 3mm 3.5mm; white-space: pre-wrap; word-break: break-word; tab-size: 4;
+}
+/* Colori della sintassi */
+.hljs-keyword, .hljs-meta .hljs-keyword, .hljs-selector-tag { color: #8A1FC7; font-weight: 600; }
+.hljs-string, .hljs-attr .hljs-string { color: #0F7B3F; }
+.hljs-comment, .hljs-quote { color: #7A8094; font-style: italic; }
+.hljs-meta, .hljs-annotation { color: #C2410C; }
+.hljs-title, .hljs-title.function_, .hljs-title.class_ { color: #1E4FC2; }
+.hljs-number, .hljs-literal { color: #B4235E; }
+.hljs-type, .hljs-built_in { color: #0E6E8C; }
+.hljs-attr, .hljs-attribute, .hljs-property { color: #1E4FC2; }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: var(--testo); }
+.hljs-section, .hljs-name, .hljs-tag { color: #8A1FC7; }
+.hljs-addition { background: #E6F6EC; color: #0F5132; display: inline-block; width: 100%; }
+.hljs-deletion { background: #FCE8EC; color: #8A1C2B; display: inline-block; width: 100%; }
+
+/* ---------------------------------------------------------------- Diagrammi */
+figure.diagramma {
+  break-inside: avoid; text-align: center; background: #FBFAFE; border: 1px solid var(--bordo);
+  border-radius: 2mm; padding: 4mm 3mm 3mm;
+}
+figure.diagramma pre.mermaid { display: flex; justify-content: center; font-family: Inter, sans-serif; }
+figure.diagramma svg { max-width: 100%; max-height: 125mm; height: auto; }
+figure figcaption { font-size: 8.5pt; color: var(--grigio); margin-top: 2mm; }
+figure.diagramma figcaption::before { content: "Figura · "; font-weight: 700; color: var(--magenta); }
+
+/* ---------------------------------------------------------------- Tabelle */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.2pt; break-inside: avoid; }
+th { background: var(--blu); color: #fff; text-align: left; padding: 2mm 2.5mm; font-weight: 600; }
+td { padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--bordo); vertical-align: top; }
+tbody tr:nth-child(even) td { background: #FAF9FD; }
+
+/* ---------------------------------------------------------------- Riquadri */
+.box { break-inside: avoid; border-radius: 2mm; padding: 3mm 4mm 1mm; margin: 4mm 0; border-left: 4px solid; }
+.box-titolo { font-weight: 700; font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1.5mm; }
+.box-titolo::before { margin-right: 1.5mm; }
+.box-nota       { background: #EEF2FF; border-color: #4F6BED; } .box-nota .box-titolo { color: #3048C0; }
+.box-nota .box-titolo::before { content: "ℹ"; }
+.box-attenzione { background: #FFF4E5; border-color: var(--arancio); } .box-attenzione .box-titolo { color: #B85E00; }
+.box-attenzione .box-titolo::before { content: "⚠"; }
+.box-errore     { background: #FDECEF; border-color: #D92D4B; } .box-errore .box-titolo { color: #B0203B; }
+.box-errore .box-titolo::before { content: "✗"; }
+.box-esperti    { background: #F5EEFF; border-color: var(--viola); } .box-esperti .box-titolo { color: #7A14B8; }
+.box-esperti .box-titolo::before { content: "★"; }
+.box-prova      { background: #EAF7EF; border-color: #1E9E5A; } .box-prova .box-titolo { color: #157A44; }
+.box-prova .box-titolo::before { content: "▶"; }
+.box-idea       { background: var(--blu); color: #fff; border-image: linear-gradient(180deg, #FF8A00, #E5399A, #A21CF0) 1; }
+.box-idea .box-titolo { color: #FFB45C; } .box-idea strong { color: #fff; } .box-idea .box-titolo::before { content: "◆"; }
+.box-idea :not(pre) > code { background: rgba(255,255,255,.14); color: #fff; }
+.box-banca      { background: #FDEBF5; border-color: var(--magenta); } .box-banca .box-titolo { color: #B0206F; }
+.box-banca .box-titolo::before { content: "€"; }
+.box p:last-child, .box ul:last-child { margin-bottom: 2mm; }
+
+/* Domande di autoverifica: la risposta in piccolo, "capovolta" a fine riga */
+details, .risposta { font-size: 9pt; color: var(--grigio); }
