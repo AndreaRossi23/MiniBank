@@ -132,7 +132,7 @@ jobs:
       # Tag: lo SHA del commit (immutabile, sempre rintracciabile) e "latest" (comodo, ma mobile)
       - name: Etichette dell'immagine
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.nome }}
           tags: |
