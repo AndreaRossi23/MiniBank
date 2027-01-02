@@ -1,7 +1,7 @@
 # Lezione 24 — CI/CD (`24-cicd`)
 
 > **MiniBank, a che punto siamo:** MiniBank ha 24 lezioni di codice, 174 test, una collection di test delle API,
-> un frontend, otto servizi in docker compose. Ogni modifica può romperne un'altra. Finora la verifica l'abbiamo fatta
+> un frontend, undici servizi in docker compose. Ogni modifica può romperne un'altra. Finora la verifica l'abbiamo fatta
 > "a mano, sul mio PC". In un team questo non basta: serve una **pipeline** che, a ogni push, verifica tutto nello stesso modo,
 > blocca il merge se qualcosa è rosso e produce le immagini da rilasciare. È l'ultimo pezzo: dal codice alla produzione.
 

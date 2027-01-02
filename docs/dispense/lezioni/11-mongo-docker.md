@@ -3,7 +3,7 @@ numero: 11
 titolo: MongoDB con Docker
 sottotitolo: Il catalogo prodotti in un database documentale, con Spring Data MongoDB, Decimal128 e auditing
 branch: 11-mongo-docker
-prerequisiti: lezioni 02 (JPA e Spring Data), 05 (Docker Compose), 08 (configurazione), 10 (Flyway)
+prerequisiti: lezioni 02 (JPA, Spring Data e Docker Compose), 08 (configurazione), 10 (Flyway)
 ---
 
 ## Da dove partiamo
@@ -112,7 +112,7 @@ volume per i dati, healthcheck.
 
 | Elemento | Cosa fa |
 |---|---|
-| `image: mongo:8.0` | MongoDB 8, versione fissata (lezione 05: mai `latest`) |
+| `image: mongo:8.0` | MongoDB 8, versione fissata, mai `latest` |
 | `MONGO_INITDB_ROOT_USERNAME` / `_PASSWORD` | crea l'utente amministratore **al primo avvio**, sul database `admin` |
 | `27017:27017` | porta standard di MongoDB, esposta per IDE, `mongosh` e Compass |
 | volume `mongodata` | i documenti sopravvivono a `docker compose down` (non a `down -v`) |

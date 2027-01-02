@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- Brochure del corso per i responsabili. Si stampa in PDF da Chrome/Edge: A4, margini "Nessuno", "Grafica di sfondo" attiva. -->
+<html lang="it"><head><meta charset="utf-8"><title>Percorso Java &amp; Spring Boot - Brochure</title>
+<style>
+@font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 100 900; }
+:root { --blu:#0B1530; --arancio:#FF8A00; --magenta:#C92A82; --viola:#A21CF0; --testo:#1C2233; --grigio:#535B70; --bordo:#DFE2EC;
+  --sfumatura:linear-gradient(90deg,#FF8A00 0%,#E5399A 50%,#A21CF0 100%); }
+@page { size:A4; margin:0; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { font:400 10.8pt/1.55 Inter,"Segoe UI",sans-serif; color:var(--testo); }
+.pagina { width:210mm; height:297mm; overflow:hidden; position:relative; break-after:page; padding:17mm 18mm 16mm; display:flex; flex-direction:column; }
+.pagina:last-child { break-after:auto; }
+h2 { font-size:22pt; line-height:1.15; font-weight:750; color:var(--blu); letter-spacing:-.015em; }
+h3 { font-size:13.5pt; line-height:1.3; font-weight:700; color:var(--blu); }
+.guida { font-size:11.5pt; line-height:1.5; color:var(--grigio); margin-top:3mm; max-width:160mm; }
+strong { color:var(--blu); font-weight:650; }
+.piede { margin-top:auto; padding-top:3mm; display:flex; justify-content:space-between; font-size:8pt; color:var(--grigio); }
+
+/* Copertina */
+.copertina { background:var(--blu) url("../dispense/tema/copertina.jpg") top right/auto 102% no-repeat; color:#fff; justify-content:flex-end; padding:0 20mm 76mm; }
+.copertina h1 { font-size:40pt; line-height:1.06; font-weight:800; letter-spacing:-.02em; }
+.copertina .filo { width:60mm; height:1.2mm; background:var(--sfumatura); margin:9mm 0; }
+.copertina .sotto { font-size:16pt; line-height:1.4; color:#E3E5EF; max-width:145mm; }
+
+/* Pagina 2 */
+.numeri { display:grid; grid-template-columns:repeat(4,1fr); margin:10mm 0 12mm; border-top:.6mm solid; border-image:var(--sfumatura) 1; }
+.numeri div { padding:4mm 4mm 0 0; font-size:10pt; line-height:1.4; color:var(--grigio); }
+.numeri b { display:block; font-size:25pt; line-height:1.15; font-weight:780; color:var(--blu); letter-spacing:-.02em; }
+.testo { margin-top:2.5mm; }
+.schema { display:grid; grid-template-columns:44mm 1fr 44mm; column-gap:9mm; margin:7mm 0 12mm; align-items:stretch; }
+.lato { display:flex; flex-direction:column; gap:2.5mm; }
+.lato > div { flex:1; border:.3mm solid var(--bordo); border-radius:2mm; padding:2.5mm 3mm; font-size:9.3pt; line-height:1.4; color:var(--grigio); position:relative; display:flex; flex-direction:column; justify-content:center; }
+.lato b { color:var(--blu); font-size:10.5pt; font-weight:650; }
+.lato > div::after { content:""; position:absolute; top:50%; width:9mm; border-top:.4mm solid #9AA1B5; }
+.lato.sx > div::after { left:100%; } .lato.dx > div::after { right:100%; }
+.centro { background:var(--blu); color:#fff; border-radius:2.5mm; padding:5mm 5.5mm; }
+.centro h4 { font-size:14pt; font-weight:750; margin-bottom:2mm; }
+.centro ul { list-style:none; font-size:10pt; line-height:1.4; }
+.centro li { padding:2mm 0; border-top:.2mm solid rgba(255,255,255,.2); color:#E3E5EF; }
+.due { display:grid; grid-template-columns:1fr 1fr; gap:9mm; }
+
+/* Pagina 3 */
+.moduli { margin-top:6mm; }
+.modulo { display:grid; grid-template-columns:49mm 1fr; column-gap:7mm; padding:3.8mm 0; border-top:.3mm solid var(--bordo); }
+.modulo:first-child { border-top:.6mm solid; border-image:var(--sfumatura) 1; }
+.modulo h3 { font-size:12pt; }
+.modulo p { font-size:9.2pt; line-height:1.42; color:var(--grigio); margin-top:1mm; }
+.modulo ol { list-style:none; font-size:9.6pt; line-height:1.42; }
+.modulo li { display:grid; grid-template-columns:7mm 1fr; padding:.75mm 0; }
+.modulo li i { font-style:normal; font-weight:700; color:var(--magenta); font-variant-numeric:tabular-nums; }
+
+/* Pagina 4 */
+table { width:100%; border-collapse:collapse; margin:6mm 0 10mm; font-size:9.9pt; line-height:1.42; }
+th { text-align:left; background:var(--blu); color:#fff; font-weight:600; padding:2mm 3mm; }
+td { padding:2.3mm 3mm; border-bottom:.25mm solid var(--bordo); vertical-align:top; }
+td:first-child { width:50%; color:var(--blu); font-weight:550; }
+.passi { list-style:none; margin-top:2mm; font-size:10pt; line-height:1.45; }
+.passi li { padding:1.8mm 0; border-top:.25mm solid var(--bordo); }
+.passi li:first-child { border-top:0; }
+.tecno { margin-top:7mm; background:#F5F3FB; border-radius:2.5mm; padding:4.5mm 5.5mm; }
+.tecno dl { display:grid; grid-template-columns:38mm 1fr; row-gap:1.3mm; font-size:9.7pt; margin-top:2mm; }
+.tecno dt { font-weight:650; color:var(--blu); }
+</style></head><body>
+
+<section class="pagina copertina">
+  <h1>Percorso Java<br>&amp; Spring Boot<br>per Sviluppatori</h1>
+  <div class="filo"></div>
+  <p class="sotto">Un home banking completo, costruito una lezione alla volta: dal primo oggetto Java alla pipeline di rilascio.</p>
+</section>
+
+<section class="pagina">
+  <h2>Il corso in breve</h2>
+  <p class="guida">Il percorso insegna a sviluppare applicazioni Java con Spring Boot in un contesto bancario. Invece di esercizi scollegati, si costruisce un unico prodotto che cresce a ogni lezione.</p>
+  <div class="numeri">
+    <div><b>25</b>lezioni in sequenza, dalla 00 alla 24</div>
+    <div><b>560</b>pagine di dispense PDF, con teoria e pratica</div>
+    <div><b>170+</b>test automatici nel progetto finale</div>
+    <div><b>11</b>servizi nel sistema finale, avviati con un comando</div>
+  </div>
+
+  <h3>MiniBank, il progetto del corso</h3>
+  <p class="testo">Ogni tecnologia entra quando la banca ne ha bisogno: i clienti richiedono un database, il bonifico richiede una transazione, l’antifrode richiede gli eventi. Alla fine MiniBank si presenta così.</p>
+  <div class="schema">
+    <div class="lato sx">
+      <div><b>Clienti</b>app web di home banking</div>
+      <div><b>Dipendenti</b>accesso unico aziendale (SSO)</div>
+      <div><b>Altre banche</b>flussi XML di accrediti</div>
+    </div>
+    <div class="centro"><h4>MiniBank</h4><ul>
+      <li>Anagrafica clienti e registrazione online</li>
+      <li>Conti, movimenti ed estratto conto</li>
+      <li>Bonifici singoli e massivi da file</li>
+      <li>Catalogo prodotti e cambio valuta</li>
+      <li>Canone mensile automatico</li>
+    </ul></div>
+    <div class="lato dx">
+      <div><b>Dati</b>PostgreSQL e MongoDB</div>
+      <div><b>Eventi</b>ogni bonifico su Kafka, letto dall’antifrode</div>
+      <div><b>Servizi esterni</b>antiriciclaggio e tassi, simulati</div>
+    </div>
+  </div>
+
+  <div class="due">
+    <div><h3>A chi si rivolge</h3><p class="testo">A sviluppatori che devono lavorare su applicazioni Spring Boot. La lezione 00 parte dall’ambiente di lavoro e dagli oggetti Java, senza richiedere lezioni precedenti. Da lì in poi ogni lezione si appoggia su quelle già svolte.</p></div>
+    <div><h3>Che cosa serve</h3><p class="testo">Un PC con JDK 25, Git e un IDE (consigliato IntelliJ IDEA). Dalla lezione 02 serve anche Docker, con cui database e altri servizi si avviano in locale. Per provare le API si usa Bruno.</p></div>
+  </div>
+  <div class="piede"><span>Percorso Java &amp; Spring Boot per Sviluppatori</span><span>2</span></div>
+</section>
+
+<section class="pagina">
+  <h2>Il programma</h2>
+  <p class="guida">Le 25 lezioni, raggruppate qui in sei aree. Accanto a ogni titolo, ciò che la lezione aggiunge a MiniBank.</p>
+  <div class="moduli">
+    <div class="modulo"><div><h3>Le fondamenta</h3><p>Un servizio che espone dati in modo ordinato, documentato e prevedibile.</p></div><ol>
+      <li><i>00</i><span><strong>Basi e ambiente</strong>: le regole della banca in Java puro</span></li>
+      <li><i>01</i><span><strong>Spring MVC e REST</strong>: l’anagrafica clienti via API</span></li>
+      <li><i>02</i><span><strong>JPA e Docker</strong>: i clienti salvati su PostgreSQL</span></li>
+      <li><i>03</i><span><strong>MapStruct</strong>: conversioni tra modelli controllate in build</span></li>
+      <li><i>04</i><span><strong>Errori e validazione</strong>: risposte chiare e uniformi</span></li>
+      <li><i>05</i><span><strong>OpenAPI</strong>: documentazione delle API generata dal codice</span></li></ol></div>
+    <div class="modulo"><div><h3>Qualità e configurazione</h3><p>Codice verificabile, diagnosticabile e pronto per più ambienti.</p></div><ol>
+      <li><i>06</i><span><strong>Logging</strong>: richieste rintracciabili, dati personali mascherati</span></li>
+      <li><i>07</i><span><strong>JUnit e MockServer</strong>: test automatici e verifica antiriciclaggio</span></li>
+      <li><i>08</i><span><strong>Configurazione e profili</strong>: un solo pacchetto, segreti fuori da Git</span></li></ol></div>
+    <div class="modulo"><div><h3>Dati e servizi esterni</h3><p>Operazioni corrette anche quando qualcosa va storto.</p></div><ol>
+      <li><i>09</i><span><strong>JPA avanzato</strong>: conti, movimenti e bonifico transazionale</span></li>
+      <li><i>10</i><span><strong>Flyway</strong>: schema del database versionato come il codice</span></li>
+      <li><i>11</i><span><strong>MongoDB</strong>: catalogo dei prodotti bancari</span></li>
+      <li><i>12</i><span><strong>Servizi esterni</strong>: cambio valuta, attese limitate e nuovi tentativi</span></li>
+      <li><i>13</i><span><strong>Testcontainers</strong>: test su database veri</span></li></ol></div>
+    <div class="modulo"><div><h3>Sicurezza e interfaccia</h3><p>Chi può entrare, che cosa può vedere e da dove.</p></div><ol>
+      <li><i>14</i><span><strong>Spring Security</strong>: ruoli, e ogni cliente vede solo i suoi conti</span></li>
+      <li><i>15</i><span><strong>JWT</strong>: login con token firmato e a scadenza</span></li>
+      <li><i>16</i><span><strong>OAuth2 e SSO</strong>: i dipendenti entrano con Keycloak</span></li>
+      <li><i>17</i><span><strong>Frontend e CORS</strong>: l’app di home banking in Angular</span></li></ol></div>
+    <div class="modulo"><div><h3>Elaborazioni ed eventi</h3><p>Grandi volumi, lavori in background e dialogo con altri sistemi.</p></div><ol>
+      <li><i>18</i><span><strong>Cache, scheduling, async</strong>: canone mensile ed estratto conto</span></li>
+      <li><i>19</i><span><strong>Spring Batch</strong>: bonifici massivi, mai lo stesso file due volte</span></li>
+      <li><i>20</i><span><strong>Apache Kafka</strong>: ogni bonifico è un evento per l’antifrode</span></li>
+      <li><i>21</i><span><strong>Avro e Schema Registry</strong>: formato degli eventi sotto controllo</span></li>
+      <li><i>22</i><span><strong>Apache Camel</strong>: accrediti in arrivo da altre banche</span></li></ol></div>
+    <div class="modulo"><div><h3>Verso la produzione</h3><p>Un sistema che si controlla e si rilascia con regolarità.</p></div><ol>
+      <li><i>23</i><span><strong>Actuator e monitoraggio</strong>: salute, metriche, Prometheus e Grafana</span></li>
+      <li><i>24</i><span><strong>CI/CD</strong>: verifiche automatiche e immagini Docker da rilasciare</span></li></ol></div>
+  </div>
+  <div class="piede"><span>Percorso Java &amp; Spring Boot per Sviluppatori</span><span>3</span></div>
+</section>
+
+<section class="pagina">
+  <h2>Che cosa porta al team</h2>
+  <p class="guida">Gli obiettivi del percorso, letti dal punto di vista di chi coordina un progetto.</p>
+  <table>
+    <tr><th>Chi completa il percorso ha imparato a…</th><th>Perché conta in un progetto</th></tr>
+    <tr><td>Progettare API documentate, con errori uniformi</td><td>Frontend e partner si integrano su un contratto chiaro</td></tr>
+    <tr><td>Gestire transazioni e modifiche contemporanee</td><td>Un bonifico avviene per intero o non avviene</td></tr>
+    <tr><td>Scrivere test a più livelli, anche su database veri</td><td>Le regressioni emergono prima del rilascio</td></tr>
+    <tr><td>Proteggere accessi, segreti e dati personali</td><td>Ognuno vede solo ciò che gli compete, e i log non espongono dati personali</td></tr>
+    <tr><td>Isolare i guasti dei servizi esterni</td><td>Un fornitore lento non blocca tutta l’applicazione</td></tr>
+    <tr><td>Integrare sistemi con eventi, batch e flussi di file</td><td>Nuovi canali si aggiungono senza appesantire i pagamenti</td></tr>
+    <tr><td>Monitorare l’applicazione e automatizzare le verifiche</td><td>I problemi si misurano e ogni modifica segue gli stessi controlli</td></tr>
+  </table>
+  <div class="due">
+    <div><h3>Come si lavora</h3><ul class="passi">
+      <li><strong>Si parte da un problema</strong> concreto della banca, poi si introduce lo strumento che lo risolve.</li>
+      <li><strong>Il codice è sempre disponibile</strong>: ogni lezione ha il suo branch, confrontabile con il precedente.</li>
+      <li><strong>Si segue il flusso di un team</strong>: branch, pull request, merge.</li></ul></div>
+    <div><h3>Come seguire i progressi</h3><ul class="passi">
+      <li><strong>Un esercizio per lezione</strong>, da svolgere sul codice di MiniBank.</li>
+      <li><strong>Domande di autoverifica</strong> alla fine di ogni dispensa: un buono spunto per un confronto.</li>
+      <li><strong>Controlli oggettivi</strong>: la build richiede test superati e almeno l’80% di copertura sui servizi.</li></ul></div>
+  </div>
+  <div class="tecno"><h3>Le tecnologie</h3><dl>
+    <dt>Backend</dt><dd>Java 25, Spring Boot 4.1, Spring Security, Spring Batch, Apache Camel</dd>
+    <dt>Dati ed eventi</dt><dd>PostgreSQL, Flyway, MongoDB, Apache Kafka, Avro</dd>
+    <dt>Frontend e accessi</dt><dd>Angular 22, JWT, OAuth2, Keycloak</dd>
+    <dt>Qualità e rilascio</dt><dd>JUnit, Testcontainers, Bruno, Docker, GitHub Actions, Prometheus, Grafana</dd>
+  </dl></div>
+  <div class="piede"><span>Percorso Java &amp; Spring Boot per Sviluppatori</span><span>4</span></div>
+</section>
+</body></html>

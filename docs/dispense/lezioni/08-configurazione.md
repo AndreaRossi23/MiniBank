@@ -3,7 +3,7 @@ numero: 08
 titolo: Configurazione e profili
 sottotitolo: YAML, profili per ambiente, @ConfigurationProperties validate, precedenza delle sorgenti e segreti fuori da Git
 branch: 08-configurazione
-prerequisiti: lezioni 01 (Spring Boot e bean), 05 (Docker Compose), 07 (client verso servizi esterni)
+prerequisiti: lezioni 01 (Spring Boot e bean), 02 (Docker Compose), 07 (client verso servizi esterni)
 ---
 
 ## Da dove partiamo
